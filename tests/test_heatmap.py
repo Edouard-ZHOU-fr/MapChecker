@@ -187,6 +187,32 @@ class WindowTest(HeatmapTest):
         win._goto_lanelet()
         self.assertTrue(self.details().startswith("lanelet 22\n"))
 
+    def test_details_column(self):
+        """Details in a column on the right: opens with a selection, closes when it is cleared; when it opens the
+        narrower map keeps the selected point in view"""
+        win, h = self.win, self.h
+        self.assertFalse(win.details_shown)
+        win.tree.selection_set(["spot:0"])
+        self.root.update()
+        self.assertTrue(win.details_shown)
+        win.clear()  # also Escape and the ✕ of the details card
+        self.assertFalse(win.details_shown)
+        self.assertIn("Select a hotspot", self.details())
+
+        # view moved by hand: the issue point near the right edge; clicked, then the map gets narrower
+        i = int(np.argmax(h.pts[:, 0]))
+        scale = self.view()[0] / 4
+        width = scale * win._map_area()[0]
+        win._set_view(h.pts[i, 0] - 0.45 * width, h.pts[i, 1], scale)  # the point at 95% of the width
+        win.canvas.draw()
+        self.click(h.pts[i])
+        self.assertIn(f"issue:{i}", win.tree.selection())
+        self.assertTrue(win.details_shown)
+        self.resize(900 - 440, 600)
+        (x0, x1), (y0, y1) = win.ax.get_xlim(), win.ax.get_ylim()
+        self.assertTrue(x0 <= h.pts[i, 0] <= x1 and y0 <= h.pts[i, 1] <= y1)
+        self.assertAlmostEqual(self.view()[0] / scale, 1.0)  # same scale
+
     def test_drag(self):
         """Drag to pan: the drawn map is moved while dragging, back returns to the view before"""
         win = self.win

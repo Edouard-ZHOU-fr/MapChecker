@@ -8,6 +8,7 @@
 
 ### 新增
 
+- **比较两次结果**（`compare_results.py`）：按 `key` 比较两次运行的 GeoJSON，得出新增、已修复和仍存在的问题。窗口与热力图窗口的界面相同：在窗口中从 `log.dir` 最近的运行里（或用 `…` 任意文件）选择之前和之后两份结果；地图上新增的问题为红色、已修复的为绿色、仍存在的为灰色；列表按状态和 code 分组，详情中显示仍存在问题前后的提示文字；两次运行的检查项或参数不同时给出提示。`--text` 输出文字报告，有新增问题时退出码为 1，可以用于 CI。见 [README](README.zh.md#比较两次结果-compare_resultspy)。
 - **GeoJSON 输出**（`json.enabled`，默认 false，仓库配置中开启；命令行 `--[no-]json`）：问题同时写入日志旁的 `map_check_YYYYmmdd_HHMMSS.geojson`，供程序处理（比较地图版本、CI 中只拦新问题、统计、与 autoware_lanelet2_map_validator 等工具的结果合并），也可以在 JOSM / QGIS 中作为点图层打开。每个输出的问题一个点（位置与热力图相同，lon/lat 用与 masque 相同的局部拟合），属性有 code、级别、提示文字、按元素类型分的相关 id、局部坐标、p，以及在不同地图版本之间标识同一问题的 `key`（code + 排序后的 id）；FeatureCollection 的 `mapchecker` 成员记录本次运行（地图、`map_version`、检查项、参数、按 code 的统计）。见 [README](README.zh.md#geojson-输出-json)。
 - **issue code**：每一类问题都有一个固定的 code `<检查项>.<问题>`，输出为 `[WARNING stopline.polyline] ...`，登记时带有级别、标题和说明。检查 1~3 的登记在新文件 [config/issue_codes.yaml](../config/issue_codes.yaml) 中（配置项 `issue_codes_file`），每个扩展的登记在它自己的 `ext/<名称>/config/issue_codes.yaml` 中（键只写问题名）：
   - `severity` 决定级别：改成 `error` / `warning` 即改变级别，改成 `off` 则不再报告这类问题（Summary 中给出未报告的条数）。
@@ -26,6 +27,7 @@
 
 ### 变更
 
+- **热力图窗口的详情改为在最右侧单独一栏弹出**：选中问题、热点或 lanelet 时，详情在侧栏右边单独成一栏，占满窗口高度，长的日志行和多条问题不用再挤在列表下面；地图相应变窄，所选内容保持在视图内。清除选择（Esc、单击空白处）或点 ✕ 时收起，问题列表占满侧栏剩下的高度。比较窗口相同。
 - **不兼容**：每个扩展都必须有 `config/issue_codes.yaml`，没有时不能运行。扩展的 `out.warn(text, ...)` / `out.error(text, ...)` 改为 `out.issue(name, text, ids=(), pos=None)`：`name` 为本扩展 `config/issue_codes.yaml` 中的问题名，级别由其 `severity` 决定，未登记时该扩展报 `ext.crashed`；返回输出的整行（没有输出时为 `None`）。新增 `out.total`（WARNING + ERROR）。`Printer.warn()` / `error()` 改为 `Printer.issue(category, code, ...)`，`Printer.is_ignored()` 多了 `code` 参数。见 [ext/README.md](../ext/README.md#oututilsprinterscopedprinter)。
 - 输出行的前缀由 `[WARNING]` / `[ERROR]` / `[WARNING p=0.77]` 变为 `[WARNING code]` / `[ERROR code]` / `[WARNING code p=0.77]`。
 - `utils.validate_autoware_map.Result` 的 `load` 和 `traffic_light` 中每条问题带上 code：`[(code, 信息)]` / `[(code, 信息, lanelet ids)]`。

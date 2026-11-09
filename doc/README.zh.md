@@ -36,6 +36,7 @@ python3 check_lanelet_map.py path/to/lanelet2_map.osm # 检查另一张地图
 python3 check_lanelet_map.py -c other_config.yaml     # 使用另一个配置文件
 python3 check_lanelet_map.py --no-autoware-checking   # 没有 ROS 环境时
 python3 check_lanelet_map.py --only-ext crosswalk     # 只运行扩展检查 crosswalk (见 ext/README.md)
+python3 compare_results.py                          # 比较两次运行的问题 (见 比较两次结果)
 ```
 
 命令行参数优先于配置文件：
@@ -178,7 +179,7 @@ Heatmap: .../logs/map_check_20261016_093357/map_check_20261016_093357.png
 - **弹出窗口**：`isShow: true` 时，报告和日志写完后弹出热力图窗口（Tk 图形界面，需要 `python3-tk`）；关闭窗口后程序退出，退出码不变。扩展检查也可以有自己的窗口（如 altitude 配置中的 `isShow`），与热力图窗口一起弹出，关闭所有窗口后程序退出。
   - **地图**（左侧）：与保存的 `.png` 相同。拖动平移，滚轮以鼠标为中心缩放；工具栏可以框选放大、后退 / 前进、回到整张地图、保存当前视图，右侧显示鼠标处的坐标和 lanelet 编号。地图始终保持 1:1 比例并占满左侧区域，改变窗口大小时不会被拉伸或压到一边；图例和色标在侧栏中，不会遮挡或偏离地图。还没有手动平移 / 缩放时，改变窗口大小会让整张地图（或刚跳转到的问题）保持完整可见；手动平移 / 缩放之后，改变窗口大小保持比例尺和中心不变，窗口变大就显示更多的地图。拖动时直接移动已画好的地图，停下或松开后再重画，大地图上也很流畅。
   - **侧栏**（右侧）：统计卡片（问题数、`Using_LR` 时加权后的预计真问题数、区域数、ERROR 数、扩展检查的问题数、被 `map_min_p` 隐藏的条数）；图例（色标和各图层：单击某一层即可隐藏 / 显示密度着色、某一类问题点或区域圆圈，隐藏的层变淡，隐藏的点也不能单击；单击“Legend”标题可以折叠图例，窗口较矮时默认折叠）；按编号跳转到 lanelet；问题列表；选中项的详情。窗口顶部为地图名和报告时间，底部为鼠标和键盘操作提示。
-  - **问题列表**：依次为问题频发区域（Hotspots）、ERROR 和各检查项的问题，顺序与输出相同，`p` 列为模型给出的概率。单击某一项，或用 ↑ / ↓ 逐个切换，地图移到该处，相关 lanelet 用橙色描边、问题点用橙色圆圈标出；选中一个检查项则显示它的全部问题。详情中显示这些问题在日志中的整行，可以选中复制（Ctrl+C，Ctrl+A 全选）。
+  - **问题列表**：依次为问题频发区域（Hotspots）、ERROR 和各检查项的问题，顺序与输出相同，`p` 列为模型给出的概率。单击某一项，或用 ↑ / ↓ 逐个切换，地图移到该处，相关 lanelet 用橙色描边、问题点用橙色圆圈标出；选中一个检查项则显示它的全部问题。这时详情在窗口最右侧单独一栏弹出，占满整个高度（地图相应变窄，所选内容保持在视图内）：显示这些问题在日志中的整行，可以选中复制（Ctrl+C，Ctrl+A 全选）。清除选择（Esc、单击空白处）或点 ✕ 时这一栏收起。
   - **单击地图**：单击问题点时在列表中选中它（同一位置有多条时都选中，视角不动，之后可以用 ↑ / ↓ 继续）；单击 lanelet 显示其编号和它上面的问题；单击空白处或按 Esc 取消选择。缩放 / 平移模式下也可以单击，拖动不算单击。
 - **范围**：`only_check_AOI: true` 时只画 AOI 的范围（虚线为 AOI 边界），否则画整张地图。问题点按检查项用不同形状标出：圆形 turn_direction、方形 right_of_way、三角形 autoware。扩展检查（`ext/`）的问题用绿色的点标出（每项扩展一种形状），不参与着色和区域的判定，Hotspots 中单独列出其条数。所有检查（包括扩展检查）的 ERROR 都用红色的点标出，画在其他点之上。
 
@@ -223,6 +224,28 @@ Masque: .../logs/map_check_20261027_115711/map_check_20261027_115711_masque.osm 
   "message": "road_marking 35567: refers way 35563 has type=line_thin, not stop_line: ...",
   "ids": {"regulatory_element": ["35567"], "way": ["35563"], "lanelet": ["21187"]}, "x": 35918.56, "y": 2578.38, "p": null}}
 ```
+
+### 比较两次结果 (`compare_results.py`)
+
+想知道一次改图在问题上带来了什么变化（修好了哪些、新出了哪些、哪些仍存在），可以比较两次运行的 GeoJSON，例如地图的上一个版本和新版本：
+
+```bash
+git -C <地图仓库> show <旧版本>:lanelet2_map.osm > /tmp/old.osm
+python3 check_lanelet_map.py /tmp/old.osm             # 两次运行使用同一份代码和配置
+python3 check_lanelet_map.py <地图仓库>/lanelet2_map.osm
+python3 compare_results.py                            # 窗口：选择两次结果，再点 Compare
+python3 compare_results.py 之前.geojson 之后.geojson          # 打开窗口并显示这两份的比较
+python3 compare_results.py 之前.geojson 之后.geojson --text   # 文字报告，不打开窗口 (CI)
+```
+
+- **配对**：按 `key`（code + 相关 id）。只在"之后"中的问题为**新增**，只在"之前"中的为**已修复**，两边都有的为**仍存在**（提示文字、位置或 p 可能变了）。只比较 MapChecker 检查出的问题，不比较地图本身：既没有产生也没有消除问题的改动不会出现。"已修复"也可能是元素被删除、被忽略，或重画后 id 变了（此时会同时出现一条已修复和一条新增）。
+- **窗口**（与热力图窗口的界面相同，需要 `python3-tk` 和 matplotlib）：
+  - **Results**：之前和之后，从 `log.dir` 中最近的运行里选择（默认最新的一次为"之后"），或用 `…` 选择任意文件；`⇅ Swap` 交换两者，`Compare` 开始比较。两次运行的检查项或参数不同时会给出提示：这时一部分差异来自配置，而不是地图。
+  - **数字**：新增、已修复、仍存在，以及之前 → 之后的问题数。
+  - **地图**："之后"地图的 lanelet，新增的问题为红色，已修复的为绿色（在之前的位置），仍存在的为灰色；单击图例中的某个状态可以隐藏 / 显示它的点。拖动、滚轮、工具栏和单击与热力图窗口相同。
+  - **列表**按状态、再按 code 分组；单击（或 ↑ / ↓）后地图移到所选项，并在右侧一栏显示**详情**（与热力图窗口相同）；仍存在但提示文字变了的问题会同时显示之前和之后的提示。"Go to lanelet id…"显示一条 lanelet 和它上面的问题。
+- **文字报告**（`--text`，以及没有图形界面时）：两份结果、数量、按 code 的表（之前、之后、新增、已修复），以及新增（`+`）和已修复（`-`）问题的列表。
+- **退出码**：`0` 没有新增问题，`1` 有新增问题，`2` 参数或文件错误。在 CI 中比较目标分支和 merge request 分支的结果，只有 merge request 引入了新问题时才失败。
 
 ## 告警打分 (`Using_LR`)
 
@@ -368,6 +391,7 @@ turn_direction：单个特征换到一张新地图上不起作用（0.47），�
 MapChecker/
   check_lanelet_map.py        入口
   train_model.py              生成训练数据并训练 logistic regression，生成 config/model.yaml
+  compare_results.py          比较两次运行的问题（窗口，或供 CI 使用的文字报告）
   install.sh                  安装依赖 (ROS / Autoware 除外)
   README.md                   说明 (法语，中文版见 doc/README.zh.md)
   doc/
@@ -407,7 +431,10 @@ MapChecker/
     config.py                 读取 config.yaml
     printer.py                终端 / 日志输出
     heatmap.py                问题热力图和问题频发的区域
+    ihm.py                    窗口的公共部分（外观、地图导航、详情）
     heatmap_window.py         热力图窗口 (Tk 图形界面)
+    compare.py                两次结果的比较
+    compare_window.py         compare_results.py 的比较窗口
     masque.py                 由问题频发区域生成减速 masque
     geojson.py                问题的 GeoJSON 输出
     build_dataset.py          从地图仓库的 git 历史生成训练数据

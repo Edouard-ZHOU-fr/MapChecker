@@ -36,6 +36,7 @@ python3 check_lanelet_map.py path/to/lanelet2_map.osm # vérifie une autre carte
 python3 check_lanelet_map.py -c other_config.yaml     # utilise un autre fichier de configuration
 python3 check_lanelet_map.py --no-autoware-checking   # sans environnement ROS
 python3 check_lanelet_map.py --only-ext crosswalk     # n'exécute que l'extension crosswalk (voir ext/README.md)
+python3 compare_results.py                          # compare les problèmes de deux exécutions (voir Comparer deux résultats)
 ```
 
 Les options de ligne de commande sont prioritaires sur le fichier de configuration :
@@ -178,7 +179,7 @@ Heatmap: .../logs/map_check_20261016_093357/map_check_20261016_093357.png
 - **Fenêtre** : avec `isShow: true`, la fenêtre de la carte de chaleur (interface graphique Tk, nécessite `python3-tk`) s'ouvre une fois le rapport et le log écrits. Le programme se termine à la fermeture de la fenêtre, avec le même code de sortie. Les extensions peuvent aussi avoir leur propre fenêtre (par exemple `isShow` dans la configuration d'altitude), qui s'ouvre en même temps que celle de la carte de chaleur ; le programme se termine une fois toutes les fenêtres fermées.
   - **Carte** (à gauche) : identique au `.png` enregistré. Glisser pour déplacer, molette pour zoomer autour du curseur ; la barre d'outils permet de zoomer sur un rectangle, de revenir en arrière / en avant, de revenir à toute la carte et d'enregistrer la vue, et affiche les coordonnées et la lanelet sous le curseur. La carte garde une échelle 1:1 et remplit toujours sa zone : redimensionner la fenêtre ne l'étire pas et ne la repousse pas sur un côté ; la légende et l'échelle de couleurs sont dans le panneau latéral et ne recouvrent ni ne décalent la carte. Tant que la vue n'a pas été déplacée / zoomée à la main, redimensionner la fenêtre garde toute la carte (ou le problème sur lequel on vient d'aller) visible ; ensuite, l'échelle et le centre sont conservés et une fenêtre plus grande montre davantage de carte. Pendant un glisser, la carte déjà dessinée est simplement déplacée, puis redessinée à l'arrêt ou au relâchement : fluide même sur une grande carte.
   - **Panneau latéral** (à droite) : chiffres clés (nombre de problèmes, nombre attendu de vrais problèmes avec `Using_LR`, zones, ERROR, problèmes des extensions, alertes masquées par `map_min_p`) ; légende (échelle de couleurs et couches : un clic sur une couche masque / affiche la coloration, une catégorie de points ou les cercles des zones ; une couche masquée apparaît estompée et ses points ne sont plus cliquables ; un clic sur le titre « Legend » replie la légende, repliée d'office si la fenêtre est peu haute) ; aller à une lanelet par son numéro ; liste des problèmes ; détails de la sélection. En haut de la fenêtre, le nom de la carte et l'heure du rapport ; en bas, les raccourcis souris et clavier.
-  - **Liste des problèmes** : zones (Hotspots), ERROR, puis les problèmes de chaque vérification dans l'ordre de la sortie ; la colonne `p` donne la probabilité du modèle. Cliquer sur une entrée, ou passer de l'une à l'autre avec ↑ / ↓, déplace la carte dessus, entoure en orange les lanelets concernées et cercle les points ; une vérification sélectionnée montre tous ses problèmes. Les détails donnent les lignes complètes du log, sélectionnables et copiables (Ctrl+C, Ctrl+A pour tout sélectionner).
+  - **Liste des problèmes** : zones (Hotspots), ERROR, puis les problèmes de chaque vérification dans l'ordre de la sortie ; la colonne `p` donne la probabilité du modèle. Cliquer sur une entrée, ou passer de l'une à l'autre avec ↑ / ↓, déplace la carte dessus, entoure en orange les lanelets concernées et cercle les points ; une vérification sélectionnée montre tous ses problèmes. Les détails s'ouvrent alors dans une colonne à l'extrême droite, sur toute la hauteur de la fenêtre (la carte se rétrécit en gardant la sélection visible) : les lignes complètes du log, sélectionnables et copiables (Ctrl+C, Ctrl+A pour tout sélectionner). La colonne se ferme quand la sélection est effacée (Échap, clic dans le vide) ou avec son ✕.
   - **Clic sur la carte** : sur un point de problème, le sélectionne dans la liste (tous ceux au même endroit ; la vue ne bouge pas, ↑ / ↓ continuent ensuite à partir de lui) ; sur une lanelet, affiche son numéro et ses problèmes ; dans le vide ou avec Échap, annule la sélection. Le clic fonctionne aussi en mode zoom / déplacement ; un glisser ne compte pas comme un clic.
 - **Étendue** : avec `only_check_AOI: true`, seule l'étendue des AOI est dessinée (bordure des AOI en pointillés), sinon toute la carte. Les points de problème ont une forme selon la vérification : cercle turn_direction, carré right_of_way, triangle autoware. Les problèmes des extensions (`ext/`) sont marqués par des points verts (une forme par extension) ; ils n'interviennent ni dans la coloration ni dans la détermination des zones, et leur nombre est indiqué à part dans les Hotspots. Les ERROR de toutes les vérifications (extensions comprises) sont marquées par des points rouges, dessinés au-dessus des autres points.
 
@@ -223,6 +224,28 @@ Avec `json.enabled: true` (ou `--json`), les problèmes sont aussi écrits à c�
   "message": "road_marking 35567: refers way 35563 has type=line_thin, not stop_line: ...",
   "ids": {"regulatory_element": ["35567"], "way": ["35563"], "lanelet": ["21187"]}, "x": 35918.56, "y": 2578.38, "p": null}}
 ```
+
+### Comparer deux résultats (`compare_results.py`)
+
+Pour savoir ce qu'une modification de la carte a changé côté problèmes (corrigés, nouveaux, toujours présents), comparez le GeoJSON de deux exécutions, par exemple sur la version précédente et la nouvelle version de la carte :
+
+```bash
+git -C <dépôt de la carte> show <ancienne révision>:lanelet2_map.osm > /tmp/old.osm
+python3 check_lanelet_map.py /tmp/old.osm             # même code et même configuration pour les deux exécutions
+python3 check_lanelet_map.py <dépôt de la carte>/lanelet2_map.osm
+python3 compare_results.py                            # fenêtre : choisir les deux résultats, puis Compare
+python3 compare_results.py AVANT.geojson APRÈS.geojson          # fenêtre avec cette comparaison
+python3 compare_results.py AVANT.geojson APRÈS.geojson --text   # rapport texte, sans fenêtre (CI)
+```
+
+- **Appariement** : par `key` (code + id concernés). Un problème présent seulement après est **nouveau**, seulement avant **corrigé**, des deux côtés **toujours présent** (son message, sa position ou p peuvent avoir changé). Seuls les problèmes trouvés par MapChecker sont comparés, pas la carte elle-même : une modification qui ne crée ni ne supprime de problème n'apparaît pas. « Corrigé » peut aussi vouloir dire que l'élément a été supprimé, ignoré, ou redessiné avec un autre id (un corrigé et un nouveau apparaissent alors ensemble).
+- **Fenêtre** (même présentation que la fenêtre de la carte de chaleur, nécessite `python3-tk` et matplotlib) :
+  - **Results** : avant et après, à choisir parmi les dernières exécutions de `log.dir` (la plus récente en « après » par défaut) ou n'importe quel fichier avec `…` ; `⇅ Swap` les échange, `Compare` compare. Une note s'affiche si les deux exécutions n'ont pas les mêmes vérifications ou paramètres : une partie des différences vient alors de la configuration et non de la carte.
+  - **Chiffres** : nouveaux, corrigés, toujours présents, nombre de problèmes avant → après.
+  - **Carte** : les lanelets de la carte « après », les nouveaux problèmes en rouge, les corrigés en vert (à leur position avant), ceux toujours présents en gris ; un clic sur un statut de la légende masque / affiche ses points. Glisser, molette, barre d'outils et clic comme dans la fenêtre de la carte de chaleur.
+  - **Liste** par statut puis par code ; un clic (ou ↑ / ↓) amène la carte sur la sélection et affiche ses **détails** dans la colonne de droite, comme dans la fenêtre de la carte de chaleur ; pour un problème toujours présent dont le message a changé, le message avant et après. « Go to lanelet id… » montre une lanelet et ses problèmes.
+- **Texte** (`--text`, et sans affichage graphique) : les deux résultats, les nombres, un tableau par code (avant, après, nouveaux, corrigés), puis la liste des nouveaux (`+`) et des corrigés (`-`).
+- **Code de sortie** : `0` aucun nouveau problème, `1` au moins un nouveau problème, `2` erreur d'option ou de fichier. En CI, comparer le résultat de la branche cible et celui de la branche de la merge request ne fait échouer que sur les problèmes introduits par la merge request.
 
 ## Notation des alertes (`Using_LR`)
 
@@ -368,6 +391,7 @@ Chaque sous-répertoire de `ext/` est une extension indépendante, avec son prop
 MapChecker/
   check_lanelet_map.py        point d'entrée
   train_model.py              génère les données d'entraînement et entraîne la régression logistique, produit config/model.yaml
+  compare_results.py          compare les problèmes de deux exécutions (fenêtre, ou texte pour la CI)
   install.sh                  installe les dépendances (sauf ROS / Autoware)
   README.md                   ce document (version chinoise : doc/README.zh.md)
   doc/
@@ -407,7 +431,10 @@ MapChecker/
     config.py                 lecture de config.yaml
     printer.py                sortie terminal / log
     heatmap.py                carte de chaleur et zones à forte concentration de problèmes
+    ihm.py                    base des fenêtres (présentation, navigation sur la carte, détails)
     heatmap_window.py         fenêtre de la carte de chaleur (interface graphique Tk)
+    compare.py                comparaison de deux résultats
+    compare_window.py         fenêtre de comparaison de compare_results.py
     masque.py                 masque de ralentissement des zones à forte concentration de problèmes
     geojson.py                sortie GeoJSON des problèmes
     build_dataset.py          génération des données d'entraînement à partir de l'historique git des dépôts de cartes
