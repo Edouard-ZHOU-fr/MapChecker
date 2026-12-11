@@ -1,0 +1,27 @@
+# Configuration of the extension check centerline, see ext/centerline/README.md
+# The map (input), log and only_check_AOI use the settings in config/config.yaml;
+# the command line --set centerline.<param>=<value> takes precedence over the settings here
+
+enable: true         # true: check_lanelet_map.py runs this check (ignored when --ext / --only-ext is given)
+
+# Same value as the lanelet2_map_loader parameter center_line_resolution (autoware_launch config/map/
+# lanelet2_map_loader.param.yaml): the centerline Autoware generates for a lanelet without a custom centerline has one
+# point every center_line_resolution m along its longer boundary
+center_line_resolution: 5.0
+
+# Same value as the planning_validator parameter thresholds.relative_angle (rad, 2.0 = 115°, autoware_launch config/
+# planning/scenario_planning/common/planning_validator/planning_validator.param.yaml): the path along the centerlines
+# must not turn by more than this between consecutive segments of more than 1 m
+relative_angle: 2.0
+
+# A custom centerline (member role=centerline) must start / end within max_end_offset (m) of the middle of the start /
+# end edge of its lanelet. The 72 custom centerlines of the BUC map v28 are within 0.42 m, except the one of lanelet
+# 29292 that ends 23 m beyond its lanelet (split in two without splitting its centerline)
+max_end_offset: 1.0
+
+# Consecutive points of a lane boundary closer than min_segment (m) are reported (zero_segment)
+min_segment: 0.01
+
+# Lanelet ids ignored by this check, same syntax as config/ignore.yaml: [29292, 39430: reason]
+# (can also be written under centerline: in config/ignore.yaml; lanelets under all: are also ignored in this check)
+ignore: []

@@ -379,6 +379,7 @@ turn_direction：单个特征换到一张新地图上不起作用（0.47），�
 |---|---|
 | [altitude](../ext/altitude/README.md) | 车道边界上高程 `ele` 的突兀点（跳变、尖峰、横坡过大、没有 `ele`），另外在日志目录生成高程趋势图 `<日志名>_altitude.png` |
 | [border_sharing](../ext/border_sharing/README.md) | 并排的车道是否共用中间的边界线；位置重合但各画一条（不同的 way）时报 WARNING，此时不能换道，对向车道之间可能有缝或重叠 |
+| [centerline](../ext/centerline/README.md) | Autoware 规划路径所用的中心线：路径折返超过 planning_validator 的 `relative_angle`（`trajectory_validation_relative_angle` ERROR）、显式中心线的首尾不在 lanelet 首尾（如拆分 lanelet 后没有拆分中心线）、边界起点的重合点使 Autoware 生成的中心线出现 NaN、边界上重合的相邻点 |
 | [crosswalk](../ext/crosswalk/README.md) | crosswalk 在横向上最多超出道路多少，超出 `max_extension` 时报 WARNING |
 | [stopline](../ext/stopline/README.md) | 停止线是否只由两个点组成（一条直线而不是折线），多于 2 个点时报 WARNING；traffic_sign 的 `ref_line`、road_marking 的 `refers` 是否为停止线（停止线放错 role 或 `type` 写错时 Autoware 不会在这里停车） |
 | [trafficlight](../ext/trafficlight/README.md) | 红绿灯能否被 Autoware 的 traffic_light 模块和相机匹配使用：灯画反或在停止线后面导致车道上认不出任何灯（车永远不走）、停止线不穿过车道（红灯不停）、一个灯属于多个规则元素、停止线延长后穿过别的同向车道、灯高和灯泡位置 |
@@ -403,6 +404,7 @@ MapChecker/
     _template/                新扩展的模板 (不会自动运行)
     altitude/                 车道高程的突兀点，并生成高程趋势图
     border_sharing/           并排的车道是否共用边界线
+    centerline/               Autoware 规划路径所用的中心线是否可用（折返、NaN、显式中心线超出 lanelet）
     crosswalk/                crosswalk 在横向上最多超出道路多少
     stopline/                 停止线是否为两点直线，traffic_sign / road_marking 是否正确引用停止线
     trafficlight/             红绿灯能否被 Autoware 和相机匹配使用

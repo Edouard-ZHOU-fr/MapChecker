@@ -379,6 +379,7 @@ Chaque sous-répertoire de `ext/` est une extension indépendante, avec son prop
 |---|---|
 | [altitude](ext/altitude/README.md) | Points anormaux de l'altitude `ele` sur les bordures de voie (sauts, pics, dévers excessif, absence de `ele`) ; génère aussi dans le répertoire des logs un graphique d'évolution de l'altitude `<nom du log>_altitude.png` |
 | [border_sharing](ext/border_sharing/README.md) | Des voies côte à côte partagent-elles la bordure entre elles ; WARNING si les deux bordures coïncident mais sont des ways différents (pas de changement de voie possible, interstice ou chevauchement entre voies opposées) |
+| [centerline](ext/centerline/README.md) | Les lignes centrales le long desquelles Autoware planifie : chemin qui fait demi-tour au-delà du `relative_angle` de planning_validator (ERROR `trajectory_validation_relative_angle`), ligne centrale explicite qui ne commence / finit pas aux extrémités de sa lanelet (par exemple lanelet coupée en deux sans couper sa ligne centrale), points confondus au début d'une bordure qui donnent des NaN dans la ligne centrale générée par Autoware, points voisins confondus sur une bordure |
 | [crosswalk](ext/crosswalk/README.md) | De combien un passage piéton dépasse au plus latéralement de la route ; WARNING au-delà de `max_extension` |
 | [stopline](ext/stopline/README.md) | Une ligne d'arrêt est-elle formée de deux points seulement (une droite et non une ligne brisée) ; WARNING au-delà de 2 points. Le `ref_line` d'un traffic_sign et le `refers` d'un road_marking sont-ils des lignes d'arrêt (ligne d'arrêt dans le mauvais rôle ou `type` erroné : Autoware ne s'y arrête pas) |
 | [trafficlight](ext/trafficlight/README.md) | Les feux sont-ils utilisables par le module traffic_light d'Autoware et l'appariement caméra : feu dessiné à l'envers ou derrière la ligne d'arrêt, si bien qu'aucun feu n'est reconnu sur la voie (le véhicule ne repart jamais), ligne d'arrêt qui ne traverse pas la voie (pas d'arrêt au rouge), feu appartenant à plusieurs éléments de régulation, ligne d'arrêt prolongée qui traverse une autre voie de même sens, hauteur du feu et position des ampoules |
@@ -403,6 +404,7 @@ MapChecker/
     _template/                modèle pour une nouvelle extension (jamais exécuté automatiquement)
     altitude/                 points anormaux de l'altitude des voies, et graphique d'évolution de l'altitude
     border_sharing/           des voies côte à côte partagent-elles leur bordure
+    centerline/               les lignes centrales le long desquelles Autoware planifie sont-elles utilisables (demi-tour, NaN, ligne centrale explicite hors de sa lanelet)
     crosswalk/                de combien un passage piéton dépasse au plus latéralement de la route
     stopline/                 une ligne d'arrêt est-elle une droite de deux points, traffic_sign / road_marking la référencent-ils correctement
     trafficlight/             les feux sont-ils utilisables par Autoware et l'appariement caméra

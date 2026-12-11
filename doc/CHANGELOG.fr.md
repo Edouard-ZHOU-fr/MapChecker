@@ -24,6 +24,14 @@ Ce fichier recense les principales évolutions de chaque version de MapChecker, 
   - Trouvé sur les cartes existantes : le traffic_sign 51096 de lanelet2_map a sa ligne d'arrêt dans `refers` et pas de `ref_line` ; 2 road_marking de lanelet2_map et 4 de buc référencent une ligne `type=line_thin`.
 
   Voir [ext/stopline/README.md](../ext/stopline/README.md#引用).
+- **Extension `centerline` : les lignes centrales le long desquelles Autoware planifie sont-elles utilisables**. La ligne centrale de chaque lanelet véhicule est obtenue comme dans Autoware : sa ligne centrale explicite s'il y en a une, sinon `generateFineCenterline` reproduite à l'identique (même résultat que `autoware_lanelet2_extension_python` sur 20 cartes et 5000 lanelets aléatoires, NaN compris). Quatre types de problème :
+  - `centerline.fold` (ERROR) : angle relatif calculé comme planning_validator, au-delà de `relative_angle` (2.0 rad) dans une lanelet ou à la jonction avec un successeur. Une telle trajectoire fait signaler par planning_validator l'ERROR `trajectory_validation_relative_angle` (« relative angle is too large »).
+  - `centerline.custom_end_offset` (WARNING) : ligne centrale explicite dont le début ou la fin est à plus de `max_end_offset` du bord de début ou de fin de la lanelet.
+  - `centerline.invalid` (ERROR) : ligne centrale générée par Autoware contenant des NaN, par exemple quand une bordure commence par deux points confondus.
+  - `centerline.zero_segment` (WARNING) : points voisins confondus sur une bordure ; au début ou à la fin de la bordure, lanelet2 ne peut pas la décaler vers la gauche (« Fail to expand lanelet »).
+  - Trouvé sur les cartes existantes : dans BUC v28, la lanelet 29292 a été coupée en 29292 et 42788 mais garde la ligne centrale de 45.9 m d'avant la coupe, le chemin fait demi-tour (180°) en 29292 → 42788 et planning_validator signale une ERROR en continu quand le véhicule est près du feu 39828 ; la bordure droite de la lanelet 39430 commence par deux nœuds confondus (42795, 42328), le premier point de sa ligne centrale est NaN. La lanelet 12088 de cern a le même problème : ligne centrale de 55.1 m pour une lanelet de 15 m, demi-tour de 171° en 12088 → 7888.
+
+  Voir [ext/centerline/README.md](../ext/centerline/README.md).
 
 ### Modifié
 

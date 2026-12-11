@@ -1,0 +1,37 @@
+# Issue codes of this extension check (ext/<name>/)
+# Each key is an issue name; the code is <name>.<issue>, <name> being the directory name of the extension (e.g.
+# polyline in ext/stopline/ is stopline.polyline). The check reports it with out.issue("<issue>", ...), the report
+# prints [WARNING <name>.<issue>] ..., and config/ignore.yaml can ignore only this issue type with the code as key.
+# Every issue reported by the extension must be listed here (an unknown one is reported as a crash of the extension).
+#
+#   severity:     error | warning | off; change it to report the issue type as an ERROR or a WARNING, off to no longer
+#                 report it (the Summary gives how many were not reported)
+#   title:        short description of the issue type
+#   description:  (optional) what it means for Autoware and how to fix it
+
+fold:
+  severity: error
+  title: the path along the centerlines folds back (relative angle above the planning_validator threshold)
+  description: planning_validator reports trajectory_validation_relative_angle ERROR ("relative angle is too large")
+    for every trajectory through this place, which makes /autoware/planning ERROR. Usually caused by a custom
+    centerline that does not end at its lanelet end (see centerline.custom_end_offset).
+
+custom_end_offset:
+  severity: warning
+  title: custom centerline that does not start / end at the start / end edge of its lanelet
+  description: Autoware follows a custom centerline as is, the path runs on beyond the lanelet and jumps back at the
+    next one. Typical after splitting a lanelet without splitting its centerline. Cut the centerline at the lanelet
+    ends, or remove it so that Autoware generates one.
+
+invalid:
+  severity: error
+  title: the centerline Autoware uses has NaN points or cannot be built
+  description: generateFineCenterline divides by zero when a boundary starts with two points at the same place, the
+    path through the lanelet contains NaN. Merge the two nodes.
+
+zero_segment:
+  severity: warning
+  title: two consecutive points of a lane boundary at the same place
+  description: At the start or end of a boundary, shifting it to the left fails in lanelet2 ("Possible Lanelet
+    Inversion", Autoware log "Fail to expand lanelet"), and at the start the centerline gets NaN (centerline.invalid).
+    Merge the two nodes.

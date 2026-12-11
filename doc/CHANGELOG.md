@@ -24,6 +24,14 @@
   - 在现有地图上发现：lanelet2_map 的 traffic_sign 51096 把停止线放进了 `refers`，没有 `ref_line`；lanelet2_map 2 个、buc 4 个 road_marking 引用的停止线是 `type=line_thin`。
 
   见 [ext/stopline/README.md](../ext/stopline/README.md#引用)。
+- **扩展 `centerline`：Autoware 规划路径所用的中心线是否可用**。按 Autoware 的方式得到每条车辆 lanelet 的中心线：有显式中心线时用它，否则逐位复现 `generateFineCenterline`（与 `autoware_lanelet2_extension_python` 在 20 张地图和 5000 条随机 lanelet 上的结果相同，包括 NaN）。检查四类问题：
+  - `centerline.fold`（ERROR）：用 planning_validator 的方法计算 relative angle，lanelet 内部或与后继的衔接处超过 `relative_angle`（2.0 rad）时报告。这种轨迹会让 planning_validator 报 `trajectory_validation_relative_angle` ERROR（"relative angle is too large"）。
+  - `centerline.custom_end_offset`（WARNING）：显式中心线的首尾离 lanelet 首尾边缘超过 `max_end_offset`。
+  - `centerline.invalid`（ERROR）：边界起点有重合点等原因，使 Autoware 生成的中心线含 NaN。
+  - `centerline.zero_segment`（WARNING）：边界上重合的相邻点；在边界首尾时 lanelet2 无法把这条边界向左偏移（"Fail to expand lanelet"）。
+  - 在现有地图上发现：BUC v28 的 lanelet 29292 被拆成 29292 和 42788，但仍用拆分前 45.9 m 的中心线，路径在 29292 → 42788 处折返 180°，车辆在红绿灯 39828 附近时 planning_validator 持续报 ERROR；lanelet 39430 的右边界起点有两个重合节点（42795、42328），中心线第一个点为 NaN。cern 的 lanelet 12088 也有同样的问题：中心线 55.1 m，lanelet 只有 15 m，在 12088 → 7888 处折返 171°。
+
+  见 [ext/centerline/README.md](../ext/centerline/README.md)。
 
 ### 变更
 
