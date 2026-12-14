@@ -249,6 +249,8 @@ python3 compare_results.py AVANT.geojson APRÈS.geojson --text   # rapport texte
 
 ## Notation des alertes (`Using_LR`)
 
+![Modèle de notation des alertes par régression logistique](doc/modelLR.jpeg)
+
 ### Rôle
 
 Une carte compte souvent des centaines d'alertes, dont une partie que l'équipe cartographie juge inutile de corriger. Avec `Using_LR`, les alertes des vérifications 1 et 2 signalant un `turn_direction` / `right_of_way` manquant reçoivent un score `p`, la probabilité que l'alerte soit un vrai problème, c'est-à-dire **la probabilité que l'équipe cartographie la corrige par la suite**. Le Summary indique le nombre d'alertes avec `p < 0.5`. Le score sert seulement à décider quelles alertes regarder en premier : toutes les alertes restent affichées.
@@ -399,6 +401,7 @@ MapChecker/
     README.zh.md              ce document en chinois
     CHANGELOG.md              journal des modifications (CHANGELOG.fr.md en français)
     checkinglist.md           liste détaillée des vérifications et des conditions d'alerte (checkinglist.fr.md en français)
+    modelLR.jpeg              schéma du modèle de notation des alertes (Using_LR)
   ext/                        extensions (exécutées si enable vaut true dans leur configuration), chacune avec son README.md
     README.md                 comment écrire une extension (interface, ctx, out)
     _template/                modèle pour une nouvelle extension (jamais exécuté automatiquement)

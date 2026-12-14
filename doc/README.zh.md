@@ -249,6 +249,8 @@ python3 compare_results.py 之前.geojson 之后.geojson --text   # 文字报告
 
 ## 告警打分 (`Using_LR`)
 
+![告警打分 logistic regression 模型示意图](modelLR.jpeg)
+
 ### 作用
 
 一张地图常有上百条告警，其中一部分是地图团队认为不需要修的。打开 `Using_LR` 后，检查 1、2 中缺少 `turn_direction` / `right_of_way` 的告警会带上分数 `p`，即该告警为真问题的概率，也就是**地图团队之后会修复它的概率**。Summary 中会列出 `p < 0.5` 的告警数。分数只用来决定先看哪些告警，所有告警仍然全部输出。
@@ -399,6 +401,7 @@ MapChecker/
     README.zh.md              本文档 (中文版)
     CHANGELOG.md              更新日志 (法语版 CHANGELOG.fr.md)
     checkinglist.md           检查清单：每项检查及告警的输出条件 (法语版 checkinglist.fr.md)
+    modelLR.jpeg              告警打分模型 (Using_LR) 示意图
   ext/                        扩展检查 (配置中 enable 为 true 时运行)，每项有自己的 README.md
     README.md                 如何编写扩展检查 (接口、ctx、out)
     _template/                新扩展的模板 (不会自动运行)
