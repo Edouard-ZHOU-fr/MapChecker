@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="generator" content="automotive-secure-safe-dev / scripts/rapport.py">
+<title>代码审查 — MapChecker 全仓库</title>
+<style>
+:root{color-scheme:light dark;
+--papier:#ffffff;--surface:#f2f4f6;--encre:#1b2126;--encre-2:#56616b;--trait:#dce1e5;--lien:#1a5db0;
+--rouge:#b3261e;--rouge-fond:#fdecea;--rouge-lampe:#e5383b;
+--ambre:#8f5200;--ambre-fond:#fff2d9;--ambre-lampe:#f2a20c;
+--bleu:#1a5db0;--bleu-fond:#e8f0fb;--bleu-lampe:#3b8bf5;
+--vert:#1f7336;--vert-fond:#e4f3e8;--vert-lampe:#2bb253;
+--gris:#5b6670;--gris-fond:#edf0f2;--gris-lampe:#a9b3bb;
+--bref-fond:#1c2329;--bref-encre:#eef2f4;--bref-encre-2:#b4c0c9;--bref-trait:rgba(255,255,255,.14);
+--bulle-fond:#ffffff;
+--texte:system-ui,-apple-system,"Segoe UI","Noto Sans",Ubuntu,Cantarell,"Helvetica Neue",Arial,sans-serif;
+--tech:Bahnschrift,"DIN Alternate","Ubuntu Condensed","Roboto Condensed","DejaVu Sans Condensed","Arial Narrow",sans-serif;
+--code:ui-monospace,"Cascadia Mono","SF Mono","JetBrains Mono",Menlo,Consolas,"DejaVu Sans Mono",monospace}
+@media screen and (prefers-color-scheme:dark){:root{
+--papier:#13181c;--surface:#1d242a;--encre:#e4e9ec;--encre-2:#a2adb6;--trait:#2d363e;--lien:#79afff;
+--rouge:#ff8a80;--rouge-fond:#3b1d1d;--rouge-lampe:#ff5252;
+--ambre:#ffc266;--ambre-fond:#392a12;--ambre-lampe:#ffb020;
+--bleu:#8bb8ff;--bleu-fond:#1a2940;--bleu-lampe:#5c9dff;
+--vert:#7ddc95;--vert-fond:#16301e;--vert-lampe:#3ccf68;
+--gris:#aab4bc;--gris-fond:#252d33;--gris-lampe:#8a959e;
+--bref-fond:#1b2329;--bref-trait:rgba(255,255,255,.12);--bulle-fond:#1d242a}}
+.x-rouge{--x:var(--rouge);--x-fond:var(--rouge-fond);--x-lampe:var(--rouge-lampe)}
+.x-ambre{--x:var(--ambre);--x-fond:var(--ambre-fond);--x-lampe:var(--ambre-lampe)}
+.x-bleu{--x:var(--bleu);--x-fond:var(--bleu-fond);--x-lampe:var(--bleu-lampe)}
+.x-vert{--x:var(--vert);--x-fond:var(--vert-fond);--x-lampe:var(--vert-lampe)}
+.x-gris{--x:var(--gris);--x-fond:var(--gris-fond);--x-lampe:var(--gris-lampe)}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;background:var(--papier);color:var(--encre);font:16px/1.6 var(--texte)}
+.page{max-width:64rem;margin:0 auto;padding:2.5rem 1rem 4rem}
+@media (min-width:40rem){.page{padding:3rem 2rem 4.5rem}}
+p,ul,ol,dl,.encadre{max-width:44rem}
+h1,h2,h3,h4,h5,h6,th,summary,.puce,.regle,.sommaire,.meta dt,.bref .voyants{font-family:var(--tech);font-stretch:87.5%}
+h1,h2,h3,h4,h5,h6{font-weight:600;line-height:1.2;margin:2.1em 0 .55em;max-width:44rem}
+h1{font-size:clamp(1.8rem,4.5vw,2.4rem);margin:0 0 .9rem;letter-spacing:-.01em;max-width:52rem}
+.date{white-space:nowrap}
+p,li,td,dd{overflow-wrap:break-word}
+h2{font-size:1.5rem}h3{font-size:1.2rem}h4,h5,h6{font-size:1.05rem}
+a{color:var(--lien);text-underline-offset:.18em}
+:focus-visible{outline:2px solid var(--lien);outline-offset:2px;border-radius:3px}
+code{font-family:var(--code);font-size:.86em;background:var(--surface);padding:.08em .32em;border-radius:4px;overflow-wrap:break-word}
+pre{font-family:var(--code);font-size:.84rem;line-height:1.55;background:var(--surface);border-radius:8px;padding:.85rem 1rem;overflow-x:auto;max-width:52rem;margin:1rem 0 1.25rem}
+pre code{background:none;padding:0;font-size:inherit;overflow-wrap:normal}
+pre.diff code>span{display:block;margin:0 -1rem;padding:0 1rem}
+pre.diff .l-aj{background:var(--vert-fond);box-shadow:inset 3px 0 var(--vert-lampe)}
+pre.diff .l-re{background:var(--rouge-fond);box-shadow:inset 3px 0 var(--rouge-lampe)}
+pre.diff .l-en{color:var(--encre-2)}
+hr{border:0;border-top:1px solid var(--trait);margin:2rem 0}
+ul,ol{padding-left:1.3rem}li{margin:.3rem 0}li::marker{color:var(--encre-2)}
+.entete{margin-bottom:1.75rem}
+.meta{display:grid;grid-template-columns:max-content 1fr;gap:.3rem 1.1rem;margin:0;font-size:.93rem;max-width:52rem}
+.meta dt{color:var(--encre-2);font-weight:600}.meta dd{margin:0;min-width:0;overflow-wrap:anywhere}
+.voyant{display:inline-block;width:.62em;height:.62em;border-radius:50%;background:var(--x-lampe,var(--gris-lampe));vertical-align:.04em;flex:none}
+.bref{background:var(--bref-fond);color:var(--bref-encre);border:1px solid var(--bref-trait);border-radius:14px;padding:1.2rem 1.4rem 1.25rem 3.35rem;margin:0 0 2rem;max-width:52rem;position:relative}
+.bref::before{content:"";position:absolute;left:1.3rem;top:1.5rem;width:1rem;height:1rem;border-radius:50%;background:var(--x-lampe);box-shadow:0 0 0 .3rem rgba(255,255,255,.06),0 0 1rem var(--x-lampe)}
+.bref p{margin:.2rem 0;font-size:1.06rem;max-width:none}
+.bref a{color:#a9cdff}.bref code{background:rgba(255,255,255,.09);color:inherit}
+.bref .regle{background:rgba(255,255,255,.08);border-color:var(--bref-trait);color:inherit}
+.bref ul.voyants{display:flex;flex-wrap:wrap;gap:.45rem 1.5rem;margin:.95rem 0 0;max-width:none}
+.bref ul.voyants li{font-size:1rem;color:var(--bref-encre)}
+.bref .voyant{box-shadow:0 0 .55rem var(--x-lampe)}
+.bref ul:not(.voyants),.bref ol{margin:.6rem 0 0}
+ul.voyants{list-style:none;padding:0}
+ul.voyants li{display:flex;gap:.55rem;align-items:baseline;margin:.25rem 0}
+.encadre{background:var(--x-fond);border-left:4px solid var(--x-lampe);border-radius:0 8px 8px 0;padding:.75rem 1rem;margin:1rem 0 1.25rem}
+.encadre p{margin:.3rem 0}
+.verdict{display:flex;gap:.65rem;align-items:baseline;font-size:1.04rem}
+.verdict .voyant{width:.85em;height:.85em;vertical-align:-.05em;box-shadow:0 0 0 .22em var(--x-fond)}
+.tableau{overflow-x:auto;margin:1rem 0 1.5rem;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;width:100%;font-size:.9rem;line-height:1.45}
+th{font-weight:600;color:var(--encre-2);text-align:left;padding:.45rem .9rem .45rem 0;border-bottom:2px solid var(--trait);white-space:nowrap;vertical-align:bottom}
+td{padding:.55rem .9rem .55rem 0;border-bottom:1px solid var(--trait);vertical-align:top}
+th:last-child,td:last-child{padding-right:0}
+.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.centre{text-align:center}
+tr.total td{font-weight:600;border-top:2px solid var(--trait)}
+td code{white-space:normal}code.court{white-space:nowrap}
+.puce{display:inline-flex;align-items:center;gap:.38em;font-weight:600;font-size:.88em;line-height:1.3;padding:.1em .6em .12em .5em;border-radius:1em;background:var(--x-fond);color:var(--x);white-space:nowrap}
+.puce::before{content:"";width:.55em;height:.55em;border-radius:50%;background:var(--x-lampe);flex:none}
+.regle{display:inline-flex;align-items:center;gap:.32em;font-weight:600;font-size:.84em;line-height:1.25;letter-spacing:.01em;color:var(--encre);text-decoration:none;background:var(--surface);border:1px solid var(--trait);border-radius:.4em;padding:.02em .42em .04em .36em;white-space:nowrap;vertical-align:.04em;cursor:help}
+a.regle{cursor:pointer}
+.regle::before{content:"";width:.48em;height:.48em;border-radius:50%;background:var(--x-lampe);flex:none}
+.regle:hover{border-color:var(--encre-2)}
+h1 .regle,h2 .regle,h3 .regle{font-size:.8em}
+ul.taches{list-style:none;padding-left:0}
+li.tache{display:flex;gap:.6rem;align-items:baseline}
+.case{flex:none;width:.95em;height:.95em;border:1.5px solid var(--encre-2);border-radius:3px;position:relative;top:.12em}
+li.faite .case{background:var(--vert-lampe);border-color:var(--vert-lampe)}
+li.faite .case::after{content:"";position:absolute;left:.26em;top:.06em;width:.25em;height:.5em;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+li.faite>span:last-child{color:var(--encre-2)}
+.lecteur{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.sommaire{font-size:.9rem;margin:0 0 2rem;max-width:52rem}
+.sommaire p{margin:0 0 .3rem;font-weight:600;color:var(--encre-2)}
+.sommaire ol{list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:.25rem 1.1rem;max-width:none}
+.sommaire li{margin:0}.sommaire a{color:var(--encre);text-decoration:none;border-bottom:1px solid var(--trait)}
+.sommaire a:hover{border-color:var(--encre)}
+@media (min-width:94rem){.sommaire{position:fixed;top:3rem;left:calc(50vw - 32rem - 14.5rem);width:12.5rem}
+.sommaire ol{display:block}.sommaire li{margin:.4rem 0}}
+.pied{margin-top:3.5rem;border-top:1px solid var(--trait);padding-top:1.25rem}
+.pied h2{font-size:1.2rem;margin-top:.5rem}
+.note{font-size:.86rem;color:var(--encre-2);max-width:52rem}
+.couleurs{display:flex;flex-wrap:wrap;gap:.3rem .9rem;align-items:baseline}
+.couleurs .voyant{margin-right:-.5rem}
+details.glossaire,details.annexe{margin:1.1rem 0;max-width:52rem}
+details.annexe .tableau{margin-top:.6rem}
+summary{cursor:pointer;font-weight:600;font-size:1.05rem}
+.glossaire dl{display:grid;grid-template-columns:max-content 1fr;gap:.45rem 1.2rem;margin:1rem 0 0;max-width:none;font-size:.92rem}
+.glossaire dt{font-weight:600}.glossaire dd{margin:0}
+#bulle{position:fixed;z-index:10;max-width:min(23rem,calc(100vw - 16px));background:var(--bulle-fond);color:var(--encre);border:1px solid var(--trait);border-radius:10px;box-shadow:0 12px 32px rgba(10,20,30,.22);padding:.7rem .85rem .75rem;font-size:.86rem;line-height:1.45}
+#bulle[hidden]{display:none}
+#bulle p{margin:.18rem 0;max-width:none}
+#bulle .b-titre{font-family:var(--tech);font-stretch:87.5%;font-weight:600;font-size:.98rem;display:flex;align-items:center;gap:.45rem}
+#bulle .b-req{color:var(--encre-2);font-size:.78rem;overflow-wrap:anywhere}
+#bulle .b-liens{display:flex;flex-wrap:wrap;gap:.25rem 1rem;margin-top:.45rem}
+@media (max-width:30rem){.meta,.glossaire dl{grid-template-columns:1fr}.meta dd{margin-bottom:.4rem}
+.bref{padding:1.1rem 1.1rem 1.1rem 2.9rem}.bref::before{left:1.05rem}}
+@media print{:root{--papier:#fff;--encre:#000;--bref-fond:#fff;--bref-encre:#000;--bref-encre-2:#333;--bref-trait:#888}
+body{font-size:10.5pt}.page{max-width:none;padding:0}
+.sommaire,#bulle{display:none!important}
+.bref{border:1.5pt solid #888}.bref a{color:#000}.bref .regle{background:#f2f4f6;color:#000}
+a{color:inherit;text-decoration:none}
+.voyant,.puce,.puce::before,.regle::before,.bref::before,.case,pre.diff span,.encadre{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+pre{white-space:pre-wrap;overflow-wrap:anywhere}
+h2,h3{break-after:avoid}tr,pre,.encadre,.bref{break-inside:avoid}}
+</style>
+</head>
+<body>
+<main class="page">
+<header class="entete">
+<h1>代码审查 — MapChecker 全仓库</h1>
+<dl class="meta"><dt>法规 (Réglementation)</dt><dd>UNECE R155；UNECE R156（本工具不安装、不更新车载软件，R156 相关项不适用）</dd><dt>标准 (Normes)</dt><dd>ISO 26262（第 8 部分：软件工具置信度）、ISO/SAE 21434、ISO 24089（不适用，理由同上）</dd><dt>编码规则 (Règles de codage)</dt><dd>不适用。MISRA、AUTOSAR C++14、CERT 只覆盖 C/C++，本仓库 100% 是 Python，因此改用 CodeQL 的 Python 安全规则（CWE）和 CERT 中可移植到 Python 的原则（来源：用户请求 + 仓库语言）</dd><dt>审查范围</dt><dd>全部已跟踪文件（约 12 000 行，含 <code class="court">check_lanelet_map.py</code>、<code class="court">compare_results.py</code>、<code class="court">train_model.py</code>、<code class="court">utils/</code>、<code class="court">ext/</code>、<code class="court">config/</code>、<code class="court">install.sh</code>、<code class="court">tests/</code>），领域为自动驾驶（Autoware 地图工具链）</dd><dt>关键度</dt><dd>高。原因有二：工具给出的结论决定一张 Lanelet2 地图能否进入车辆（CD/CI 门禁）；masque 会生成上车使用的减速区 OSM</dd><dt>日期</dt><dd><span class="date">2026-11-23</span></dd></dl>
+</header>
+<section class="bref x-rouge" aria-label="En bref">
+<p><strong>En bref（概要）</strong> — 一共 62 项发现，其中 6 项阻断级：在交付的默认配置或 CI 对比路径中，真实的地图缺陷可能被<strong>静默漏报</strong>，或者被<strong>误报为“已修复”</strong>。最先要修的是 lanelet 过滤（第 1 项）、不完整的 lanelet 被静默丢弃（第 2 项），以及对比用的 issue key（第 5、6 项）。本次没有运行测试套件，也没有运行 CodeQL，所以以下结论都没有经过执行验证。</p>
+<ul class="voyants">
+<li class="x-rouge"><span class="voyant x-rouge" aria-hidden="true"></span><span>6 项阻断：合入前必须修复</span></li>
+<li class="x-ambre"><span class="voyant x-ambre" aria-hidden="true"></span><span>32 项重大：需要修复，其中 4 项要人来决定</span></li>
+<li class="x-bleu"><span class="voyant x-bleu" aria-hidden="true"></span><span>24 项次要：建议改进</span></li>
+</ul>
+</section>
+<nav class="sommaire" aria-label="Sommaire"><p>Sommaire</p><ol><li><a href="#section">分级标准</a></li><li><a href="#section-2">发现</a></li><li><a href="#section-3">修复建议（阻断优先）</a></li><li><a href="#section-4">需要人来决定</a></li><li><a href="#section-5">本次审查未验证的内容</a></li><li><a href="#codeql">建议运行的 CodeQL 分析</a></li></ol></nav>
+<h2 id="section">分级标准</h2>
+<p>ISO 26262-8 第 11 条要求评估“工具出错后能否被发现”。本工具出错最危险的方式是<strong>漏报</strong>：地图有缺陷，工具却说没有。据此统一分级如下：</p>
+<div class="tableau"><table>
+<thead><tr><th>级别</th><th>本审查的判据</th></tr></thead>
+<tbody>
+<tr><td><span class="puce x-rouge">阻断</span></td><td>在<strong>默认交付配置</strong>或 <strong>CI 对比路径</strong>中，真实缺陷被静默漏报，或被判为“已修复 / 未变化”</td></tr>
+<tr><td><span class="puce x-ambre">重大</span></td><td>同类问题，但只在非默认选项下出现（AOI 模式、默认关闭的扩展、masque）；合法输入导致崩溃；错误没有被检查；ML 打分偏差</td></tr>
+<tr><td><span class="puce x-bleu">次要</span></td><td>影响有限、仅影响显示或可维护性、文档与配置不一致</td></tr>
+</tbody></table></div>
+<p>“已确认”表示审查时追踪过代码或用合成数据跑过小片段；“可能”表示只读了代码，触发条件没有在真实地图上验证。</p>
+<h2 id="section-2">发现</h2>
+<h3 id="6"><span class="voyant x-rouge" aria-hidden="true"></span> 阻断（6）</h3>
+<div class="tableau"><table>
+<thead><tr><th class="num">#</th><th>级别</th><th>位置</th><th>问题</th><th>具体风险</th><th>置信度</th><th>参考</th></tr></thead>
+<tbody>
+<tr><td class="num">1</td><td><span class="puce x-rouge">阻断</span></td><td><code class="court">utils/lanelet_map.py:25</code>，<code class="court">utils/topology.py:48</code></td><td><code class="court">VEHICLE_SUBTYPES</code> 只有 road / highway / road_shoulder。没有 subtype 的 lanelet、<code class="court">play_street</code>、<code class="court">exit</code>、<code class="court">participant:vehicle=yes</code> 都被排除在重叠检测之外，而 lanelet2 的 <code class="court">canPass</code> 对它们都返回 True</td><td>一条漏写 subtype 的 lanelet 与道路交叉：既不报 <code class="court">right_of_way.missing</code>，也不计入 turn_direction 的交叉判断；Autoware 照样会在上面规划路径</td><td>已确认（lanelet2 <code class="court">canPass</code>）</td><td>ISO 26262-8 工具置信度；清单 S1</td></tr>
+<tr><td class="num">2</td><td><span class="puce x-rouge">阻断</span></td><td><code class="court">utils/lanelet_map.py:241-245</code>，<code class="court">check_lanelet_map.py:123-125</code></td><td>缺 way、缺 node、左右边界不是恰好各一条的 lanelet 被放进 <code class="court">skipped</code>，只打一行 <code class="court">info</code>，没有 issue code，也不计入 <code class="court">out.total</code></td><td>右边界 way 缺失：输出 &quot;No issue found&quot;，退出码 0；与它交叉的 lanelet 也因此丢掉了 right_of_way 检查</td><td>已确认</td><td>清单 S2、C1</td></tr>
+<tr><td class="num">3</td><td><span class="puce x-rouge">阻断</span></td><td><code class="court">utils/printer.py:51</code>，由 <code>ext/<wbr>trafficlight/<wbr>script/<wbr>check_trafficlight.py:233</code> 和 <code>ext/<wbr>stopline/<wbr>script/<wbr>check_stopline.py:97</code> 触发</td><td>ids 中<strong>任意一个</strong>在 ignore 列表里，整条 issue 就被屏蔽。扩展会把共用一个元素的所有 lanelet 都放进 ids</td><td>默认 <code class="court">ignore.yaml</code> 里有 <code>18177: &quot;feux circulation&quot;</code>：只要红绿灯 RE 也被 18177 引用，同一 RE 下其他正常行驶 lanelet 的 <code class="court">trafficlight.*</code> 问题（如 <code class="court">no_stop_line</code>）全部消失</td><td>已确认</td><td>清单 S2</td></tr>
+<tr><td class="num">4</td><td><span class="puce x-rouge">阻断</span></td><td><code>ext/<wbr>trafficlight/<wbr>script/<wbr>check_trafficlight.py:328-339</code></td><td><code class="court">stop_crossing()</code> 在 lanelet 本身没被停止线穿过时，只要<strong>任意一个</strong> successor 或 predecessor 被穿过就算通过</td><td>停止线只画在右转分支 S2 上，直行分支 S1 没有：报告 0 个问题，但走 L→S1 的车辆没有停车点，红灯不会停</td><td>已确认（合成片段）</td><td>清单 S1</td></tr>
+<tr><td class="num">5</td><td><span class="puce x-rouge">阻断</span></td><td><code>utils/<wbr>check_right_of_way.py:86,94,107</code>，<code>ext/<wbr>altitude/<wbr>script/<wbr>check_altitude.py:249-250</code>，<code class="court">utils/geojson.py:44-51</code></td><td>issue key = code + 排序后的 ids，但 <code class="court">not_referenced</code>、<code class="court">unknown_lanelet</code>、<code class="court">no_overlap</code> 的 ids 里没有 regulatory element 的 id，altitude 的 ids 里没有 node id</td><td>修好 RE 100、又在同一 lanelet 上新增一个坏 RE 200：两者 key 相同，<code class="court">compare_results.py</code> 报 &quot;kept&quot;，新增 0 项，退出码 0，CI 放行</td><td>已确认（片段）</td><td>ISO 26262-8 工具置信度</td></tr>
+<tr><td class="num">6</td><td><span class="puce x-rouge">阻断</span></td><td><code class="court">check_lanelet_map.py:119</code>，<code class="court">utils/compare.py:73-89</code></td><td>结果文件只记录 <code class="court">map</code>、<code class="court">checks</code>、<code class="court">options</code>；没有 ignore 列表、issue code 级别（<code class="court">off</code>）、扩展配置和 <code class="court">--set</code>、AOI，也没有工具版本</td><td>AFTER 一侧把 <code class="court">right_of_way.missing</code> 设成 <code class="court">off</code>，或往 <code class="court">ignore.yaml</code> 里加了 lanelet：这些问题全部列为 &quot;Fixed&quot;，没有任何提示，退出码 0</td><td>已确认（片段）</td><td>ISO 26262-8 配置管理 / 可追溯性</td></tr>
+</tbody></table></div>
+<h3 id="32"><span class="voyant x-ambre" aria-hidden="true"></span> 重大（32）</h3>
+<div class="tableau"><table>
+<thead><tr><th class="num">#</th><th>级别</th><th>位置</th><th>问题</th><th>具体风险</th><th>置信度</th></tr></thead>
+<tbody>
+<tr><td class="num">7</td><td><span class="puce x-ambre">重大</span></td><td><code class="court">check_lanelet_map.py:125-130</code></td><td><code class="court">only_check_AOI</code> 打开但没有可用的 AOI（例如 AOI 缺一个 node）：不跑任何检查和扩展，<code>return 0</code>。README:99 写明了这个行为</td><td>CI 判为“无问题”。<strong>需要人来决定</strong>：是否改为 ERROR 或退出码 2</td><td>已确认</td></tr>
+<tr><td class="num">8</td><td><span class="puce x-ambre">重大</span></td><td><code class="court">utils/geometry.py:64-72,175</code></td><td>射线法下，AOI 右边、上边上的点判为在外，左边、下边上的点判为在内</td><td>AOI 吸附在车道 node 上时，一侧的 lanelet 被静默排除在检查之外（仅 AOI 模式）</td><td>已确认（片段）</td></tr>
+<tr><td class="num">9</td><td><span class="puce x-ambre">重大</span></td><td><code>ext/<wbr>stopline/<wbr>script/<wbr>check_stopline.py:87,219-221</code></td><td>AOI 模式下，缺 node 的停止线、成员悬空的 RE 被直接剔除</td><td>关闭 AOI 时报 <code class="court">missing_nodes</code>（ERROR），打开 AOI 时什么都不报</td><td>已确认（片段）</td></tr>
+<tr><td class="num">10</td><td><span class="puce x-ambre">重大</span></td><td><code class="court">utils/geometry.py:53</code></td><td><code>np.convolve(..., mode=&quot;valid&quot;)</code> 截掉了两端的航向；用中点航向也会少算</td><td>实测：35° 弯道测出 31°，90°（R=5）测出 72–77°；默认 <code class="court">turn_angle</code> 是 30°，略小于 35° 的弯道会被当成直道（建议 <code class="court">straight</code>）</td><td>已确认（片段）</td></tr>
+<tr><td class="num">11</td><td><span class="puce x-ambre">重大</span></td><td><code class="court">utils/check_turn_direction.py:38-39</code></td><td>转角只按单条 lanelet 测量，<code class="court">turn_window</code> 不跨到前驱或后继</td><td>一个 90° 弯拆成 3 条 30° 的 lanelet：每条都被当成直道</td><td>可能</td></tr>
+<tr><td class="num">12</td><td><span class="puce x-ambre">重大</span></td><td><code class="court">utils/check_turn_direction.py:91</code>，<code class="court">utils/check_right_of_way.py:67</code></td><td>Check 1 的 <code class="court">[OK]</code> 只看 WARNING 数；两个检查都不看 <code>severity: off</code> 的计数</td><td>先打印了 ERROR，再打印 &quot;[OK] All checked lanelets have a correct turn_direction&quot;；Summary 里也没有 turn_direction errors 这一行</td><td>已确认</td></tr>
+<tr><td class="num">13</td><td><span class="puce x-ambre">重大</span></td><td><code class="court">utils/config.py:44</code></td><td>主配置不拒绝未知键，也不检查布尔类型（扩展框架会检查）</td><td>写错成 <code>autoware_check: true</code>，Check 3 静默不跑；写成 <code>only_check_AOI: &quot;false&quot;</code>，结果为 True</td><td>已确认（片段）</td></tr>
+<tr><td class="num">14</td><td><span class="puce x-ambre">重大</span></td><td><code class="court">check_lanelet_map.py:302-314</code></td><td>数值阈值不校验：<code class="court">nan</code>、<code class="court">inf</code>、负数、字符串都能进来</td><td><code>--min-overlap-area inf</code>：问题数从 3 变成 0，全部 <code class="court">[OK]</code>；<code>--turn-window nan</code> 直接崩溃</td><td>已确认（片段）</td></tr>
+<tr><td class="num">15</td><td><span class="puce x-ambre">重大</span></td><td><code class="court">utils/ext.py:384-385</code></td><td><code class="court">ext.crashed</code> 可以被设成 <code class="court">off</code>；自定义的 issue codes 文件里少了它，异常处理本身就会抛错；<code class="court">SystemExit</code> 捕获不到</td><td>扩展崩溃后仍输出 &quot;No issue found&quot;，退出码 0</td><td>已确认（片段）</td></tr>
+<tr><td class="num">16</td><td><span class="puce x-ambre">重大</span></td><td><code class="court">check_lanelet_map.py:398-404</code></td><td>未捕获的异常让进程以退出码 1 结束，日志里也没有错误标记</td><td>README:129 约定 1 = 发现问题、2 = 错误：CI 分不清“工具崩溃”和“地图有问题”</td><td>已确认</td></tr>
+<tr><td class="num">17</td><td><span class="puce x-ambre">重大</span></td><td><code class="court">utils/lanelet_map.py:221-260</code></td><td>node、way、relation 的 id 重复时，后出现的静默覆盖先出现的</td><td>两个 <code>&lt;relation id=&quot;100&quot;&gt;</code>，第一个的 <code class="court">turn_direction=&quot;banana&quot;</code> 被丢掉，问题数为 0</td><td>已确认（片段）</td></tr>
+<tr><td class="num">18</td><td><span class="puce x-ambre">重大</span></td><td><code class="court">utils/lanelet_map.py:216-218</code></td><td>只要有<strong>一个</strong> node 缺 <code class="court">local_x</code>/<code class="court">local_y</code>，整张图就改用 lat/lon 投影，而且不提示</td><td>lat/lon 是占位值时所有几何坍缩成一点：0 个弯道、0 个重叠，全部 <code class="court">[OK]</code></td><td>机制已确认，触发条件可能</td></tr>
+<tr><td class="num">19</td><td><span class="puce x-ambre">重大</span></td><td><code class="court">utils/model.py:32</code>，<code class="court">utils/printer.py:93</code></td><td>训练中没出现过的 code 也会被打分（<code class="court">autoware_conflict</code>、<code class="court">opposite</code>、<code class="court">straight_on_curve</code>、<code class="court">not_straight</code>），与 <code class="court">config/dataset.yaml:20-22</code> 的说明相反</td><td>只走一侧分叉的 lanelet 得到 p≈0.13，在热力图和 masque 中被隐藏</td><td>已确认</td></tr>
+<tr><td class="num">20</td><td><span class="puce x-ambre">重大</span></td><td><code class="court">utils/heatmap.py:163-169</code>，<code class="court">check_lanelet_map.py:152-155</code>，<code class="court">config/config.yaml:80</code></td><td>p 不是校准过的概率（<code class="court">class_weight=balanced</code>，标签含义是“后来被修了”）；<code class="court">map_min_p</code> 同时作用于热力图<strong>和 masque</strong></td><td>样本内统计：213 个已知真问题中有 28 个 p&lt;0.4；带红绿灯的 3 个正样本全部 p&lt;0.4。Summary 把 p&lt;0.5 称为 &quot;likely false positives&quot;。<strong>需要人来决定</strong>阈值</td><td>已确认（data/*.csv）</td></tr>
+<tr><td class="num">21</td><td><span class="puce x-ambre">重大</span></td><td><code class="court">utils/model.py:11-35</code></td><td>model.yaml 只校验特征名：不查长度、NaN、<code class="court">scale</code> 为 0、缺键，也不做完整性校验</td><td><code class="court">coef</code> 被截断时 <code class="court">zip</code> 静默算出错误的 p；<code>coef: .nan</code> 时全部被隐藏；<code>scale: 0</code> 时报告写到一半崩溃</td><td>已确认（片段）</td></tr>
+<tr><td class="num">22</td><td><span class="puce x-ambre">重大</span></td><td><code class="court">utils/tranning.py</code>（model dict），<code class="court">check_lanelet_map.py:331-339</code></td><td>模型没有记录训练时用的检查参数</td><td>用 <code class="court">--turn-angle</code>、<code class="court">--no-ignore-isolated-turns</code> 等参数运行时，特征含义已经变了，却照常打分</td><td>已确认（影响大小：可能）</td></tr>
+<tr><td class="num">23</td><td><span class="puce x-ambre">重大</span></td><td><code class="court">train_model.py:41</code>，<code class="court">utils/tranning.py:79</code></td><td><code class="court">--C</code> 不校验，<code class="court">minimize()</code> 的结果不检查</td><td><code>--C -0.1</code>（把 0.1 打错）得到 intercept −1.8e17，所有 warning 的 p 都是 0，并写进 <code class="court">config/model.yaml</code></td><td>已确认（片段）</td></tr>
+<tr><td class="num">24</td><td><span class="puce x-ambre">重大</span></td><td><code class="court">utils/tranning.py:104-116</code>，<code class="court">config/dataset.yaml:32-33</code></td><td>按仓库名做留一交叉验证，但 le_plessis_trevise 的两个仓库共有 22 个完全相同的样本</td><td>测试数据泄漏，记录的 <code>cv_auc: 0.726</code> 偏高</td><td>已确认（data/）</td></tr>
+<tr><td class="num">25</td><td><span class="puce x-ambre">重大</span></td><td><code class="court">utils/build_dataset.py:122</code></td><td>特征取的是 warning 最后一次出现时的快照：label 0 来自最新版本，label 1 来自较早版本</td><td>“地图成熟度”成为代理变量，可能解释了 <code class="court">n_crossing</code>、<code class="court">traffic_light</code> 的负系数</td><td>可能</td></tr>
+<tr><td class="num">26</td><td><span class="puce x-ambre">重大</span></td><td><code class="court">utils/build_dataset.py:162,177-178</code></td><td>构建数据集时加载 ignore 列表不带扩展作用域</td><td><code class="court">ignore.yaml</code> 里有合法的 <code class="court">crosswalk:</code> 键时，<code class="court">train_model.py</code> 直接抛 traceback</td><td>已确认（片段）</td></tr>
+<tr><td class="num">27</td><td><span class="puce x-ambre">重大</span></td><td><code class="court">install.sh:24,49</code>，各入口脚本的 <code>sys.path.insert(0, libs)</code></td><td>依赖只有下限：没有锁文件，没有 <code class="court">--require-hashes</code>，允许 sdist；<code class="court">libs/</code> 排在标准库之前</td><td>不同机器装出不同版本，模型不可复现；被投毒的版本会被直接安装并执行</td><td>已确认</td></tr>
+<tr><td class="num">28</td><td><span class="puce x-ambre">重大</span></td><td><code class="court">utils/compare.py:57-67</code></td><td>key 相同的多个 issue 按报告顺序一一配对</td><td>BEFORE 有 node 100 和 200 两个台阶，AFTER 只剩 200：报告说 200 “已修复”</td><td>已确认（片段）</td></tr>
+<tr><td class="num">29</td><td><span class="puce x-ambre">重大</span></td><td><code class="court">utils/compare_window.py:70-75</code></td><td>窗口模式下 AFTER 文件读取失败只打一条提示，随后拿“最近一次运行”来对比</td><td>比的是错误的文件，退出码也来自这次错误的对比</td><td>已确认（追踪）</td></tr>
+<tr><td class="num">30</td><td><span class="puce x-ambre">重大</span></td><td><code class="court">utils/compare.py:47-89</code>，<code class="court">utils/ext.py:208</code></td><td>在 AFTER 中崩溃的扩展（或 Autoware 加载失败），其全部问题被算作 &quot;Fixed&quot;</td><td>trafficlight 崩溃后 50 个问题显示为已修复，没有任何说明</td><td>已确认</td></tr>
+<tr><td class="num">31</td><td><span class="puce x-ambre">重大</span></td><td><code>ext/<wbr>trafficlight/<wbr>script/<wbr>check_trafficlight.py:351</code></td><td><code class="court">cameras</code> 包含了排在一个无类型灯之后的 camera 灯，而扩展自己的 README 说匹配会在这里停止</td><td>应报 <code class="court">not_recognized</code>（ERROR），实际只报 <code class="court">missing_light_type</code>（WARNING）</td><td>已确认（片段）</td></tr>
+<tr><td class="num">32</td><td><span class="puce x-ambre">重大</span></td><td><code>ext/<wbr>trafficlight/<wbr>script/<wbr>check_trafficlight.py:279,297-298</code></td><td>灯或停止线没有 <code class="court">ele</code> 时，高度检查被静默跳过</td><td>输出 0 个问题和 &quot;All N traffic lights can be used by Autoware&quot;</td><td>跳过：已确认；后果：可能</td></tr>
+<tr><td class="num">33</td><td><span class="puce x-ambre">重大</span></td><td><code>ext/<wbr>stopline/<wbr>script/<wbr>check_stopline.py:105-109</code></td><td>只检查 node 数：零长度的两点停止线也能通过</td><td>用于 traffic_sign 或 road_marking 时，Autoware 无法与路径求交，工具也不报</td><td>已确认（片段）</td></tr>
+<tr><td class="num">34</td><td><span class="puce x-ambre">重大</span></td><td><code>ext/<wbr>border_sharing/<wbr>config/<wbr>config.yaml:12</code></td><td>交付配置是 <code>max_distance: 0.1</code>，README:36 写默认值是 <code class="court">1.0</code>，README 中的示例间距是 0.26 m 和 0.47 m</td><td>用 <code>--ext border_sharing</code> 运行时，README 里举的缺陷全部漏掉。<strong>需要人来决定</strong>哪个是对的</td><td>已确认（片段）</td></tr>
+<tr><td class="num">35</td><td><span class="puce x-ambre">重大</span></td><td><code>ext/<wbr>crosswalk/<wbr>script/<wbr>check_crosswalk_width.py:91-93,106-109</code></td><td>与任何车道都不重叠的人行横道只记为 info，仍然打印 <code class="court">[OK]</code></td><td>偏离道路 5 m 的人行横道：退出码 0（README 有说明）</td><td>已确认</td></tr>
+<tr><td class="num">36</td><td><span class="puce x-ambre">重大</span></td><td><code class="court">utils/masque.py:75</code></td><td>最近的 16 个 node 共线时，<code class="court">lstsq</code> 秩亏，静默返回最小范数解</td><td>写进 <code class="court">_masque.osm</code> 的减速区偏离数千公里，车辆该减速的地方没有减速区（仅在 masque 启用时）</td><td>已确认（片段）</td></tr>
+<tr><td class="num">37</td><td><span class="puce x-ambre">重大</span></td><td><code class="court">tests/</code></td><td><code class="court">geometry.py</code>、<code class="court">topology.py</code>、<code class="court">check_turn_direction.py</code>、<code class="court">check_right_of_way.py</code>、<code class="court">features.py</code>、<code class="court">model.py</code>、<code class="court">tranning.py</code>、<code class="court">build_dataset.py</code> 都没有单元测试；核心检查只通过一张合成交叉口地图在 CLI 上间接测到</td><td>第 1、4、10、19 项这类缺陷，现有测试都抓不到</td><td>已确认</td></tr>
+<tr><td class="num">38</td><td><span class="puce x-ambre">重大</span></td><td>—</td><td>从未运行过 CodeQL，本机也没有安装</td><td>本次审查没有静态分析佐证</td><td>已确认</td></tr>
+</tbody></table></div>
+<h3 id="24"><span class="voyant x-bleu" aria-hidden="true"></span> 次要（24）</h3>
+<div class="tableau"><table>
+<thead><tr><th class="num">#</th><th>级别</th><th>位置</th><th>问题</th><th>建议</th></tr></thead>
+<tbody>
+<tr><td class="num">39</td><td><span class="puce x-bleu">次要</span></td><td><code class="court">utils/ignore.py:28-31</code></td><td>YAML 1.1 会把 <code class="court">0614</code> 读成 396、<code class="court">0x266</code> 读成 614，导致忽略了错误的 lanelet</td><td>用 <code class="court">yaml.BaseLoader</code> 读 ignore 列表</td></tr>
+<tr><td class="num">40</td><td><span class="puce x-bleu">次要</span></td><td><code class="court">utils/issue_codes.py:145</code></td><td>不加引号的 <code>severity: off</code> 被读成 False，启动时报错</td><td>把 False 映射为 <code class="court">&quot;off&quot;</code>，或在文档里写成 <code class="court">&#x27;off&#x27;</code></td></tr>
+<tr><td class="num">41</td><td><span class="puce x-bleu">次要</span></td><td><code class="court">utils/printer.py:58-61</code></td><td>tag 值里的换行会原样写进终端和日志，可以伪造一段 &quot;No issue found&quot; 的摘要</td><td>转义控制字符（清单 C9）</td></tr>
+<tr><td class="num">42</td><td><span class="puce x-bleu">次要</span></td><td><code class="court">utils/ext.py:316,342</code></td><td><code>--set NAME.script=…</code> 和 <code class="court">NAME.enable=…</code> 被接受，但不起作用</td><td>在 <code class="court">load()</code> 中拒绝这两个键</td></tr>
+<tr><td class="num">43</td><td><span class="puce x-bleu">次要</span></td><td><code class="court">check_lanelet_map.py:315,319</code></td><td><code>--only-ext &quot;&quot;</code> 会跑所有检查，<code>--ext &quot;&quot;</code> 一个扩展都不跑</td><td>空列表直接 <code class="court">parser.error</code></td></tr>
+<tr><td class="num">44</td><td><span class="puce x-bleu">次要</span></td><td><code class="court">check_lanelet_map.py:250-258,381</code></td><td>先判断目录是否存在、后创建（TOCTOU），同一秒启动的两次运行会写进同一个目录</td><td>用 <code class="court">os.makedirs</code> 抛出的 <code class="court">FileExistsError</code> 来分配目录名</td></tr>
+<tr><td class="num">45</td><td><span class="puce x-bleu">次要</span></td><td><code class="court">utils/heatmap.py:91,164</code></td><td>p 为 NaN 时 warning 被隐藏，或者整张密度网格变成 NaN</td><td>改为 <code>not p &lt; min_p</code>，并过滤非有限权重</td></tr>
+<tr><td class="num">46</td><td><span class="puce x-bleu">次要</span></td><td><code class="court">utils/heatmap.py:86-87</code>，<code class="court">check_lanelet_map.py:159-167</code></td><td>位置为 NaN 会让热力图崩溃，之后的 GeoJSON 也不会写出</td><td>过滤 NaN；先写 GeoJSON</td></tr>
+<tr><td class="num">47</td><td><span class="puce x-bleu">次要</span></td><td><code class="court">utils/heatmap.py:85-88</code></td><td>没有位置的 ERROR 不计入热力图，也没有提示</td><td>输出“N 个无法定位”</td></tr>
+<tr><td class="num">48</td><td><span class="puce x-bleu">次要</span></td><td><code class="court">utils/heatmap.py:204-214</code>，<code class="court">ext/altitude/config/config.yaml:19</code></td><td><code class="court">DISPLAY</code> 失效时强制 TkAgg 导致崩溃（产生虚假的 <code class="court">ext.crashed</code>）；<code>isShow: true</code> 在有显示器时会阻塞批处理运行</td><td>先测试 Tk；altitude 的 <code class="court">isShow</code> 默认设为 false</td></tr>
+<tr><td class="num">49</td><td><span class="puce x-bleu">次要</span></td><td><code class="court">utils/compare.py:41,142,157</code>，<code class="court">utils/geojson.py:127</code></td><td>JSON 中 <code>&quot;features&quot;: null</code> 会抛 TypeError；GeoJSON 不是原子写入</td><td>做类型校验；先写 <code class="court">.tmp</code> 再 <code class="court">os.replace</code></td></tr>
+<tr><td class="num">50</td><td><span class="puce x-bleu">次要</span></td><td><code class="court">check_lanelet_map.py:356</code>，<code class="court">utils/masque.py:36</code></td><td><code>heatmap.radius ≤ 0</code> 和 masque 参数为 NaN 都没有被拒绝</td><td>校验 <code>&gt; 0</code> 和 <code class="court">math.isfinite</code></td></tr>
+<tr><td class="num">51</td><td><span class="puce x-bleu">次要</span></td><td><code class="court">utils/compare_window.py:236-237</code></td><td>地图使用投影坐标时，“已修复”的点画在 BEFORE 的局部坐标系里</td><td>存 lon/lat，按当前地图重新投影</td></tr>
+<tr><td class="num">52</td><td><span class="puce x-bleu">次要</span></td><td><code class="court">utils/compare.py:151-152</code>，<code class="court">utils/compare_window.py:154,217</code></td><td>标签相同的结果被合并，可能拿同一个文件和自己比</td><td>去重标签；<code class="court">realpath</code> 相同时拒绝对比</td></tr>
+<tr><td class="num">53</td><td><span class="puce x-bleu">次要</span></td><td><code>ext/<wbr>altitude/<wbr>script/<wbr>check_altitude.py:172-187</code></td><td>去重发生在 ignore 过滤之前：一个被忽略的 lanelet 会连带隐藏其他 lanelet 的问题</td><td>按实际打印出的行去重</td></tr>
+<tr><td class="num">54</td><td><span class="puce x-bleu">次要</span></td><td><code>ext/<wbr>trafficlight/<wbr>script/<wbr>check_trafficlight.py:110-111,152-155</code></td><td>首尾点重合的灯 way 得到 <code class="court">atan2(0,0)=0</code>，朝向判断变得随意</td><td>在 <code class="court">valid_way</code> 中要求长度大于 5 cm</td></tr>
+<tr><td class="num">55</td><td><span class="puce x-bleu">次要</span></td><td><code>ext/<wbr>trafficlight/<wbr>script/<wbr>check_trafficlight.py:373</code></td><td>用 <code>abs(err) &gt; max</code>，而 milla 的条件是 <code>&lt; max</code>，恰好等于上限时两边结论不同</td><td>改为 <code class="court">&gt;=</code></td></tr>
+<tr><td class="num">56</td><td><span class="puce x-bleu">次要</span></td><td><code class="court">ext/altitude/config/config.yaml:8,11</code>，<code>ext/<wbr>trafficlight/<wbr>config/<wbr>config.yaml:16</code>，<code class="court">README.md:105</code></td><td>配置与 README 不一致：altitude 的阈值、<code>check_light_bulbs: false</code>，以及本地未提交的 <code>map_min_p: 0.4</code></td><td>统一文档和配置</td></tr>
+<tr><td class="num">57</td><td><span class="puce x-bleu">次要</span></td><td><code class="court">utils/build_dataset.py:52</code></td><td><code>git log --reverse</code> 按日期排序，把侧分支的提交穿插进主线</td><td>加 <code class="court">--first-parent</code></td></tr>
+<tr><td class="num">58</td><td><span class="puce x-bleu">次要</span></td><td><code class="court">utils/build_dataset.py:179,185-191</code></td><td>futures 以 <code>(basename, rev)</code> 为键，同名仓库会互相覆盖</td><td>改用路径作键</td></tr>
+<tr><td class="num">59</td><td><span class="puce x-bleu">次要</span></td><td><code class="court">utils/build_dataset.py:46,53</code></td><td>git 会读取仓库本地配置（<code class="court">core.fsmonitor</code> 可以执行任意命令）</td><td>加 <code>-c core.fsmonitor=false -c core.hooksPath=/<wbr>dev/<wbr>null</code></td></tr>
+<tr><td class="num">60</td><td><span class="puce x-bleu">次要</span></td><td><code class="court">install.sh:46-63</code></td><td>先替换 <code class="court">libs/</code> 再做导入检查；<code class="court">libs/</code> 权限是 0700，其他用户会静默退回系统里的库</td><td>先检查再替换；<code>chmod 755</code></td></tr>
+<tr><td class="num">61</td><td><span class="puce x-bleu">次要</span></td><td><code class="court">utils/topology.py:41-48</code></td><td>重叠检测只看 2D：立交桥会产生 <code class="court">right_of_way.missing</code> 误报</td><td>比较两条 lanelet 的 z（可能）</td></tr>
+<tr><td class="num">62</td><td><span class="puce x-bleu">次要</span></td><td><code class="court">utils/check_right_of_way.py:100</code>，<code class="court">utils/geometry.py:71</code></td><td>以 0.1 m 步长采样时 N×M 矩阵可能占用 GB 级内存</td><td>分块计算</td></tr>
+</tbody></table></div>
+<h2 id="section-3">修复建议（阻断优先）</h2>
+<p>以下是最小改动，未改变预期行为，仅供参考；本次审查<strong>没有修改任何文件</strong>。</p>
+<h3 id="1-utils-lanelet-map-py-25-115-lanelet">1. <code class="court">utils/lanelet_map.py:25,115</code> — 车辆 lanelet 的判定</h3>
+<pre class="diff" data-langage="diff"><code><span class="l-re">-VEHICLE_SUBTYPES = {&quot;road&quot;, &quot;highway&quot;, &quot;road_shoulder&quot;}</span><span class="l-aj">+# lanelet2 Germany/Vehicle canPass also accepts these subtypes and a lanelet without subtype</span><span class="l-aj">+VEHICLE_SUBTYPES = {&quot;&quot;, &quot;road&quot;, &quot;highway&quot;, &quot;road_shoulder&quot;, &quot;play_street&quot;, &quot;exit&quot;}</span><span class="l-en">@@</span><span>     @property</span><span>     def is_vehicle(self):</span><span class="l-re">-        return self.subtype in VEHICLE_SUBTYPES</span><span class="l-aj">+        override = self.tags.get(&quot;participant:vehicle&quot;)</span><span class="l-aj">+        return override == &quot;yes&quot; if override is not None else self.subtype in VEHICLE_SUBTYPES</span></code></pre>
+<p>这样与 Autoware 的路由规则对齐。另外建议对没有 subtype 的车辆 lanelet 单独报一个 WARNING，同时更新 <code class="court">utils/context.py:57</code> 的 docstring。</p>
+<h3 id="2-check-lanelet-map-py-123-125-lanelet-issue">2. <code class="court">check_lanelet_map.py:123-125</code> — 不完整的 lanelet 必须成为 issue</h3>
+<pre class="diff" data-langage="diff"><code><span> # config/issue_codes.yaml</span><span class="l-aj">+map.incomplete_lanelet:</span><span class="l-aj">+  severity: error</span><span class="l-aj">+  title: lanelet relation cannot be loaded (missing way / node, or not one left and one right way)</span><span> # check_lanelet_map.py run()</span><span class="l-re">-    if ctx.map.skipped:</span><span class="l-re">-        out.info(&quot;Lanelets not loaded (incomplete, not checked): &quot;</span><span class="l-re">-                 + &quot;; &quot;.join(f&quot;{lid} ({reason})&quot; for lid, reason in ctx.map.skipped))</span><span class="l-aj">+    for lid, reason in ctx.map.skipped:</span><span class="l-aj">+        out.issue(&quot;map&quot;, &quot;map.incomplete_lanelet&quot;, f&quot;lanelet {lid} not loaded, not checked: {reason}&quot;, (lid,))</span></code></pre>
+<p>还需要把 <code class="court">map</code> 加进 <code class="court">checks</code>、<code class="court">categories</code> 和 Summary。第 17 项（id 重复）可以用同样的方式实现。</p>
+<h3 id="3-utils-printer-py-51-ignore-lanelet">3. <code class="court">utils/printer.py:51</code> — 扩展的 ignore 只在所有 lanelet 都被忽略时才屏蔽</h3>
+<pre class="diff" data-langage="diff"><code><span>     def is_ignored(self, category, code, *ids):</span><span>         hit = [(scope, i) for scope in (category, code) for i in ids if i in self.ignore.get(scope, {})]</span><span class="l-aj">+        # extensions pass every lanelet using a shared element: hide the issue only when all of them are ignored</span><span class="l-aj">+        lanes = [i for i in ids if i in self.lanelet_ids]</span><span class="l-aj">+        if category not in (&quot;turn_direction&quot;, &quot;right_of_way&quot;) and len(lanes) &gt; 1 \</span><span class="l-aj">+                and not set(lanes) &lt;= {i for _, i in hit}:</span><span class="l-aj">+            hit = []</span></code></pre>
+<p>在 <code class="court">__init__</code> 中加 <code>self.lanelet_ids = set()</code>，在 <code class="court">run()</code> 加载完地图后执行 <code>out.lanelet_ids = set(ctx.lanelets)</code>。Check 2 的成对 lanelet 保留文档里写的“任意一个”规则，README 第 120 行需要同步更新。</p>
+<h3 id="4-ext-trafficlight-script-check-trafficlight-py-334-339">4. <code>ext/<wbr>trafficlight/<wbr>script/<wbr>check_trafficlight.py:334-339</code> — 每条分支都必须遇到停止线</h3>
+<pre class="diff" data-langage="diff"><code><span>     succ, pred = ctx.topology</span><span class="l-re">-    for cand in [lid, *sorted(succ.get(lid, ()), key=int), *sorted(pred.get(lid, ()), key=int)]:</span><span class="l-re">-        if cand in ctx.lanelets:</span><span class="l-re">-            hit = first_crossing(center(cand), segments)</span><span class="l-re">-            if hit:</span><span class="l-re">-                return (cand, *hit)</span><span class="l-aj">+    hit = first_crossing(center(lid), segments) if lid in ctx.lanelets else None</span><span class="l-aj">+    if hit:</span><span class="l-aj">+        return (lid, *hit)</span><span class="l-aj">+    # stop line at the very end / start of lid: every branch must meet it, not only one</span><span class="l-aj">+    for branch in (succ.get(lid, ()), pred.get(lid, ())):</span><span class="l-aj">+        hits = [(c, first_crossing(center(c), segments)) for c in sorted(branch, key=int) if c in ctx.lanelets]</span><span class="l-aj">+        if hits and all(h for _, h in hits):</span><span class="l-aj">+            return (hits[0][0], *hits[0][1])</span><span>     return None</span></code></pre>
+<h3 id="5-utils-check-right-of-way-py-86-94-107-issue-key-re-id">5. <code>utils/<wbr>check_right_of_way.py:86,94,107</code> — issue key 中加入 RE 的 id</h3>
+<pre class="diff" data-langage="diff"><code><span class="l-re">-                          f&quot;right_of_way {re_.id}: referenced lanelet {ref} does not exist&quot;, (ref,))</span><span class="l-aj">+                          f&quot;right_of_way {re_.id}: referenced lanelet {ref} does not exist&quot;, (ref, re_.id))</span><span class="l-en">@@</span><span class="l-re">-                          f&quot;(ignored by Autoware)&quot;, (r,))</span><span class="l-aj">+                          f&quot;(ignored by Autoware)&quot;, (r, re_.id))</span><span class="l-en">@@</span><span class="l-re">-                              f&quot;all (min distance {dist:.1f} m)&quot;, (r, y), pos=center[len(center) // 2])</span><span class="l-aj">+                              f&quot;all (min distance {dist:.1f} m)&quot;, (re_.id, r, y), pos=center[len(center) // 2])</span></code></pre>
+<p>altitude 同理，把 node id 加进 ids（<code class="court">check_altitude.py:249-250</code>）。注意：key 变化后的第一次对比会出现一批“新增 / 已修复”，属于预期的一次性抖动。</p>
+<h3 id="6-check-lanelet-map-py-119-utils-compare-py-76">6. <code class="court">check_lanelet_map.py:119</code> 与 <code class="court">utils/compare.py:76</code> — 记录并比较影响结果的配置</h3>
+<pre class="diff" data-langage="diff"><code><span class="l-re">-    run_info = {&quot;map&quot;: os.path.abspath(map_path), &quot;checks&quot;: checks, &quot;options&quot;: dict(opts)}</span><span class="l-aj">+    run_info = {&quot;map&quot;: os.path.abspath(map_path), &quot;checks&quot;: checks, &quot;options&quot;: dict(opts),</span><span class="l-aj">+                &quot;version&quot;: tool_version(),            # e.g. git describe --always --dirty</span><span class="l-aj">+                &quot;severities&quot;: {c: out.codes.severity(c) for c in out.codes.codes},</span><span class="l-aj">+                &quot;ignore&quot;: sorted([scope, lid] for scope, lid, _ in ignore_entries),</span><span class="l-aj">+                &quot;ext_options&quot;: {e.name: e.cfg for e in extensions}}</span><span class="l-en">@@</span><span class="l-re">-    for field, what in ((&quot;checks&quot;, &quot;checks&quot;), (&quot;options&quot;, &quot;options&quot;)):</span><span class="l-aj">+    for field, what in ((&quot;version&quot;, &quot;MapChecker versions&quot;), (&quot;checks&quot;, &quot;checks&quot;), (&quot;options&quot;, &quot;options&quot;),</span><span class="l-aj">+                        (&quot;severities&quot;, &quot;issue code severities&quot;), (&quot;ignore&quot;, &quot;ignore lists&quot;),</span><span class="l-aj">+                        (&quot;ext_options&quot;, &quot;extension settings&quot;)):</span></code></pre>
+<p><code class="court">tool_version()</code> 需要新写。如果 CI 拿 <code class="court">compare_results.py</code> 做门禁，<code class="court">differences()</code> 不为空时建议返回退出码 2，而不是只打印一条提示。</p>
+<h3 id="16-check-lanelet-map-py-400">16. <code class="court">check_lanelet_map.py:400</code> — 工具崩溃时不能和“发现问题”混在一起</h3>
+<pre class="diff" data-langage="diff"><code><span>     try:</span><span>         total = run(map_path, opts, ignore_entries, ignore_path, out, core, validate_autoware, extensions, heatmap,</span><span>                     stamp, masque, geojson)</span><span class="l-aj">+    except Exception:</span><span class="l-aj">+        tb = traceback.format_exc()</span><span class="l-aj">+        if log_file:</span><span class="l-aj">+            log_file.write(&quot;\n[TOOL ERROR] run aborted, results incomplete\n&quot; + tb)</span><span class="l-aj">+        print(tb, file=sys.stderr)</span><span class="l-aj">+        return 2</span><span>     finally:</span></code></pre>
+<p>需要加 <code>import traceback</code>，并把 README:129 改为“2 = 选项、环境错误或工具中止”。</p>
+<h3 id="1314-utils-config-py-44">13、14. <code class="court">utils/config.py:44</code> — 拒绝未知键和错误类型</h3>
+<pre class="diff" data-langage="diff"><code><span>     cfg = {**DEFAULT_CONFIG, **user}</span><span class="l-aj">+    unknown = sorted(set(user) - set(DEFAULT_CONFIG))</span><span class="l-aj">+    if unknown:</span><span class="l-aj">+        raise ValueError(f&quot;{path}: unknown key(s) {&#x27;, &#x27;.join(unknown)}&quot;)</span><span class="l-aj">+    for key, default in DEFAULT_CONFIG.items():</span><span class="l-aj">+        if isinstance(default, bool) and not isinstance(cfg[key], bool):</span><span class="l-aj">+            raise ValueError(f&quot;{path}: {key} must be true / false, got {cfg[key]!r}&quot;)</span></code></pre>
+<p><code class="court">main()</code> 中调用 <code class="court">load_config</code> 的地方要用 <code class="court">parser.error</code> 包起来。数值阈值（第 14 项）在 <code class="court">opts</code> 合并之后用同样的方式校验：值必须有限，且落在 <code>turn_angle ∈ (0, 180)</code> 这类区间内。</p>
+<h3 id="12-utils-check-turn-direction-py-91-error-off-ok">12. <code class="court">utils/check_turn_direction.py:91</code> — 有 ERROR 或 <code class="court">off</code> 时不打印 <code class="court">[OK]</code></h3>
+<pre class="diff" data-langage="diff"><code><span class="l-re">-    if out.count[&quot;turn_direction&quot;] == 0:</span><span class="l-aj">+    if out.count[&quot;turn_direction&quot;] == 0 and out.errors[&quot;turn_direction&quot;] == 0 \</span><span class="l-aj">+            and not any(n for c, n in out.disabled.items() if c.startswith(&quot;turn_direction.&quot;)):</span><span>         out.ok(&quot;All checked lanelets have a correct turn_direction&quot;)</span></code></pre>
+<p><code class="court">utils/check_right_of_way.py:67</code> 也要加同样的 <code class="court">disabled</code> 判断。</p>
+<h3 id="10-utils-geometry-py-53">10. <code class="court">utils/geometry.py:53</code> — 平滑时保留两端</h3>
+<pre class="diff" data-langage="diff"><code><span class="l-re">-        heading = np.convolve(heading, np.ones(k) / k, mode=&quot;valid&quot;)</span><span class="l-aj">+        heading = np.convolve(np.pad(heading, (k // 2, k - 1 - k // 2), mode=&quot;edge&quot;), np.ones(k) / k, mode=&quot;valid&quot;)</span></code></pre>
+<p>修改后要用已知角度的圆弧做回归测试（见第 37 项）。</p>
+<h3 id="19-utils-model-py-32-code">19. <code class="court">utils/model.py:32</code> — 不给训练中没见过的 code 打分</h3>
+<pre class="diff" data-langage="diff"><code><span class="l-re">-    def score(self, category, features):</span><span class="l-aj">+    def score(self, category, features, code=None):</span><span class="l-en">@@</span><span class="l-re">-        if any(lo == hi and features[f] != lo for f, lo, hi in zip(m[&quot;features&quot;], m.get(&quot;min&quot;, ()), m.get(&quot;max&quot;, ()))):</span><span class="l-aj">+        if code not in m.get(&quot;codes&quot;, ()) or any(</span><span class="l-aj">+                lo == hi and features[f] != lo for f, lo, hi in zip(m[&quot;features&quot;], m[&quot;min&quot;], m[&quot;max&quot;])):</span><span>             return None</span></code></pre>
+<p>训练时要把 <code class="court">codes</code> 写进 model.yaml，<code class="court">utils/printer.py:93</code> 调用时传入 <code class="court">code</code>。</p>
+<h3 id="36-utils-masque-py-74-76">36. <code class="court">utils/masque.py:74-76</code> — 拟合秩亏时扩大邻域或直接报错</h3>
+<pre class="diff" data-langage="diff"><code><span class="l-re">-        near = np.argsort(np.linalg.norm(xy - q, axis=1))[:FIT_NODES]</span><span class="l-re">-        coef = np.linalg.lstsq(np.c_[xy[near] - q, np.ones(len(near))], ll[near], rcond=None)[0]</span><span class="l-aj">+        order = np.argsort(np.linalg.norm(xy - q, axis=1))</span><span class="l-aj">+        for n in (FIT_NODES, 4 * FIT_NODES, len(order)):</span><span class="l-aj">+            near = order[:n]</span><span class="l-aj">+            coef, _, rank, _ = np.linalg.lstsq(np.c_[xy[near] - q, np.ones(len(near))], ll[near], rcond=None)</span><span class="l-aj">+            if rank == 3:</span><span class="l-aj">+                break</span><span class="l-aj">+        else:</span><span class="l-aj">+            raise ValueError(&quot;map nodes near the masque area are collinear, cannot compute lat/lon&quot;)</span></code></pre>
+<h2 id="section-4">需要人来决定</h2>
+<ul class="taches">
+<li class="tache"><span class="case" aria-hidden="true"></span><span class="lecteur">à faire : </span><span>第 7 项：<code class="court">only_check_AOI</code> 打开但没有 AOI 时，是否改为 ERROR 或退出码 2（目前 README 写的是 0）。由工具负责人决定。</span></li>
+<li class="tache"><span class="case" aria-hidden="true"></span><span class="lecteur">à faire : </span><span>第 20 项：<code class="court">map_min_p</code> 应设为多少（建议 0，或用交叉验证外的召回率来定），以及 masque 是否应该忽略这个阈值。由工具负责人和安全团队决定，因为 masque 会上车。</span></li>
+<li class="tache"><span class="case" aria-hidden="true"></span><span class="lecteur">à faire : </span><span>第 34 项：border_sharing 的 <code class="court">max_distance</code> 应该是 0.1 还是 1.0。由扩展作者决定。</span></li>
+<li class="tache"><span class="case" aria-hidden="true"></span><span class="lecteur">à faire : </span><span>第 61 项：立交桥的误报是否值得处理。</span></li>
+</ul>
+<h2 id="section-5">本次审查未验证的内容</h2>
+<ul>
+<li><strong>没有运行测试套件</strong>（用户拒绝执行），也没有在真实地图上运行 <code class="court">check_lanelet_map.py</code>。“已确认”的结论来自代码追踪，或用合成数据对纯函数跑的小片段。</li>
+<li>第 1、8、11、18 项在你们真实地图中的出现频率。</li>
+<li>第 4、31、32 项依据的 Autoware / milla 行为，取自扩展 README 中的描述，没有对照源码。</li>
+<li><code class="court">autoware_lanelet2_extension_python</code> 没有安装，所以 <code class="court">utils/validate_autoware_map.py</code> 的 Autoware 调用路径未验证。</li>
+<li>模型在交叉验证外的召回率（第 20 项用的是样本内数据，真实漏报率可能更高）。</li>
+<li>SOTIF（ISO 21448）：LR 模型的性能边界不在本审查范围内，需要与安全团队讨论。</li>
+<li>已检查且没有发现问题的部分：所有 YAML 都通过 <code class="court">yaml.safe_load</code> 读取；没有 <code class="court">pickle</code>、<code class="court">eval</code>、<code class="court">exec</code>、<code class="court">os.system</code> 或 <code class="court">shell=True</code>；git 用参数列表调用；<code class="court">xml.etree</code> 加 expat 2.4.7 不解析外部实体，也能防住 billion laughs；仓库里没有硬编码的秘密。</li>
+</ul>
+<h2 id="codeql">建议运行的 CodeQL 分析</h2>
+<p>审查不能替代静态分析。本机没有安装 CodeQL，以下命令需要在装有 CodeQL 的机器上运行：</p>
+<pre data-langage="bash"><code>cd MapChecker
+mkdir -p analyses-codeql/run
+codeql database create analyses-codeql/run/db --language=python --source-root=. --overwrite --build-mode=none
+codeql database analyze analyses-codeql/run/db codeql/python-queries:codeql-suites/python-security-extended.qls \
+  --format=sarifv2.1.0 --output=analyses-codeql/run/resultats.sarif --sarif-add-snippets --threads=0</code></pre>
+<p>MISRA、AUTOSAR C++14、CERT 的 CodeQL 包只支持 C/C++，对本仓库不适用。</p>
+<footer class="pied">
+<details class="glossaire"><summary>Les mots de ce rapport (1)</summary><dl><dt>CWE</dt><dd>Catalogue public des faiblesses logicielles (MITRE). Les requêtes de sécurité de CodeQL s&#x27;y rattachent.</dd></dl></details>
+<p class="note couleurs"><span class="voyant x-rouge"></span> à traiter d'abord <span class="voyant x-ambre"></span> à corriger <span class="voyant x-bleu"></span> bonne pratique ou information <span class="voyant x-vert"></span> fait ou vérifié <span class="voyant x-gris"></span> à examiner ou sans objet</p>
+<p class="note">Mis en page par scripts/rapport.py (skill automotive-secure-safe-dev) à partir de <code>revue-20261123.md</code>, le 2026-11-23.</p>
+</footer>
+</main>
+<div id="bulle" role="tooltip" hidden></div>
+<script>
+(function(){
+var bulle=document.getElementById('bulle'),regles=document.querySelectorAll('.regle');
+window.addEventListener('beforeprint',function(){Array.prototype.forEach.call(document.querySelectorAll('details'),function(d){d.open=true;});});
+if(!bulle||!regles.length)return;
+var courant=null,minuterie=null,tactile=false;
+function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt)e.textContent=txt;return e;}
+function lien(url,txt){var a=el('a','',txt);a.href=url;a.target='_blank';a.rel='noopener noreferrer';return a;}
+function remplir(r){
+ while(bulle.firstChild)bulle.removeChild(bulle.firstChild);
+ var d=r.dataset,t=el('p','b-titre');t.appendChild(el('span','voyant '+d.couleur));t.appendChild(document.createTextNode(d.titre));bulle.appendChild(t);
+ var c=el('p','b-cat');c.appendChild(el('strong','',d.cat));c.appendChild(document.createTextNode('\u00a0: '+d.sens));bulle.appendChild(c);
+ bulle.appendChild(el('p','b-req',d.requetes?'Requête CodeQL\u00a0: '+d.requetes:'Aucune requête CodeQL ne la vérifie\u00a0: à contrôler en revue de code.'));
+ var l=el('p','b-liens');
+ if(d.exemples)l.appendChild(lien(d.exemples,'Exemple conforme et non conforme'));
+ if(d.aide)l.appendChild(lien(d.aide,'Explication détaillée'));
+ if(l.firstChild)bulle.appendChild(l);
+}
+function placer(r){var a=r.getBoundingClientRect(),b=bulle.getBoundingClientRect(),w=document.documentElement.clientWidth,h=window.innerHeight;
+ var x=Math.max(8,Math.min(a.left,w-b.width-8)),y=a.bottom+6;if(y+b.height>h-8)y=Math.max(8,a.top-b.height-6);
+ bulle.style.left=x+'px';bulle.style.top=y+'px';}
+function montrer(r){clearTimeout(minuterie);if(courant!==r){if(courant)courant.classList.remove('ouverte');remplir(r);courant=r;}
+ bulle.hidden=false;placer(r);r.setAttribute('aria-describedby','bulle');}
+function cacher(){bulle.hidden=true;if(courant){courant.removeAttribute('aria-describedby');courant.classList.remove('ouverte');}courant=null;}
+function plusTard(){clearTimeout(minuterie);minuterie=setTimeout(cacher,300);}
+Array.prototype.forEach.call(regles,function(r){
+ r.removeAttribute('title');
+ r.addEventListener('pointerdown',function(e){tactile=(e.pointerType==='touch'||e.pointerType==='pen');});
+ r.addEventListener('mouseenter',function(){if(!tactile)montrer(r);});
+ r.addEventListener('mouseleave',plusTard);
+ r.addEventListener('focus',function(){montrer(r);});
+ r.addEventListener('blur',plusTard);
+ r.addEventListener('click',function(e){if(tactile&&!r.classList.contains('ouverte')){e.preventDefault();montrer(r);r.classList.add('ouverte');}});
+});
+bulle.addEventListener('mouseenter',function(){clearTimeout(minuterie);});
+bulle.addEventListener('mouseleave',plusTard);
+bulle.addEventListener('focusin',function(){clearTimeout(minuterie);});
+bulle.addEventListener('focusout',plusTard);
+document.addEventListener('keydown',function(e){if(e.key==='Escape')cacher();});
+document.addEventListener('pointerdown',function(e){if(!bulle.hidden&&!bulle.contains(e.target)&&!(courant&&courant.contains(e.target)))cacher();});
+window.addEventListener('scroll',function(){if(!bulle.hidden&&courant)placer(courant);},{passive:true});
+window.addEventListener('resize',cacher);
+})();
+</script>
+</body>
+</html>
